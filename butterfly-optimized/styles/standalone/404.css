@@ -1,0 +1,52 @@
+/* The built-in 404 layout uses a local illustration and works without JavaScript. */
+#error-wrap .error-content {
+  background: var(--halo-surface);
+  color: var(--halo-text);
+  border-radius: var(--halo-radius);
+  box-shadow: var(--halo-shadow);
+  transition: none;
+  overflow: hidden;
+}
+#error-wrap .error-content .error-img {
+  background-color: #fff;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+#error-wrap .error-content .error-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+#error-wrap .error-content .error-info .error_title {
+  margin: 0;
+  color: var(--halo-text);
+  font-size: clamp(54px, 8vw, 92px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+#error-wrap .error-content .error-info .error_subtitle {
+  margin: 0;
+  font-size: 18px;
+  color: var(--halo-muted);
+}
+#error-wrap .error-content .error-info nav {
+  display: flex;
+  gap: 10px;
+}
+#error-wrap .error-content .error-info nav a {
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--halo-accent);
+  color: var(--halo-accent-ink);
+  border-radius: var(--halo-small-radius);
+}
+#error-wrap .error-content .error-info nav a:last-child {
+  background: var(--halo-hover);
+  color: var(--halo-link);
+}
+#error-wrap .error-content .error-info nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

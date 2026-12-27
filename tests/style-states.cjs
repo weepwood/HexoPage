@@ -1,8 +1,107 @@
-// Verify visual interaction states against the built Butterfly site.
-const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const dir=path.resolve(process.argv[2]);const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
-const server=http.createServer((req,res)=>{try{let p=path.join(dir,decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/HexoPage\//,''));if(fs.statSync(p).isDirectory())p=path.join(p,'index.html');res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res)}catch{res.statusCode=404;res.end()}});
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/HexoPage/';const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});try{const p=await browser.newPage({viewport:{width:1440,height:900}});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());await p.goto(base,{waitUntil:'load'});const nav=p.locator('#nav');assert.equal(await nav.evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');const link=nav.locator('.menus_item a.site-page').first();await link.hover();await p.waitForTimeout(250);assert.equal(await link.evaluate(e=>getComputedStyle(e,'::after').content),'none');const row=p.locator('.card-archives .card-archive-list-item a').first();const style=e=>{const c=getComputedStyle(e);return {radius:c.borderRadius,padding:c.padding,bg:c.backgroundColor,color:c.color}};const before=await row.evaluate(style);await row.hover();const during=await row.evaluate(style);await p.waitForTimeout(250);const after=await row.evaluate(style);assert.equal(before.radius,during.radius);assert.equal(before.radius,after.radius);assert.equal(before.padding,after.padding);assert.notEqual(before.bg,after.bg);console.log('ARCHIVE',before,during,after);
-const pagination=p.locator('#pagination a.page-number').first();await pagination.hover();await p.waitForTimeout(250);console.log('PAGINATION',await pagination.evaluate(style));assert.equal(await pagination.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(237, 242, 250)');await pagination.click();await p.waitForLoadState('domcontentloaded');assert.match(p.url(),/page\//);const focus=await p.locator('#content-inner').evaluate(e=>{e.focus();return {outline:getComputedStyle(e).outlineStyle,shadow:getComputedStyle(e).boxShadow}});assert.equal(focus.outline,'none');assert.equal(focus.shadow,'none');const target=p.locator('#pagination a.page-number').first();await target.focus();await p.keyboard.press('Tab');const keyboard=await p.evaluate(()=>({tag:document.activeElement?.tagName,visible:document.activeElement?.matches(':focus-visible'),outline:getComputedStyle(document.activeElement).outlineStyle}));assert.equal(keyboard.visible,true);assert.equal(keyboard.outline,'solid');console.log('CONTAINER',focus,'FOCUS',keyboard);
-await p.goto(base+'archives/',{waitUntil:'load'});const scrim=await nav.evaluate(e=>getComputedStyle(e).backgroundImage);assert.equal(scrim,'none');assert.equal(await nav.locator('#search-button a').evaluate(e=>getComputedStyle(e).color),'rgb(23, 36, 55)');await p.waitForTimeout(650);await p.screenshot({path:'/tmp/halo-v27-header.png'});await p.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));await p.goto(base,{waitUntil:'load'});await p.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));await p.waitForTimeout(250);await p.locator('#pagination a.page-number').first().hover();await p.waitForTimeout(250);assert.equal(await p.locator('#pagination a.page-number').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(40, 51, 70)');console.log('DARK PAGINATION PASS',errors);assert.equal(errors.length,0);
-}finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});
+// Verify the final colors and the geometry during transitions, including on a busy CI runner.
+'use strict'
+
+const assert = require('node:assert/strict')
+const {
+  playwright: { chromium },
+  output,
+  siteServer,
+  prefix,
+} = require('./browser-helpers.cjs')
+const server = siteServer()
+
+function style(element) {
+  const css = getComputedStyle(element)
+  return { radius: css.borderRadius, padding: css.padding, bg: css.backgroundColor, color: css.color }
+}
+
+async function afterTransitions(locator) {
+  await locator.evaluate(async (element) => {
+    // getAnimations forces a style flush before reporting pending transitions.
+    await Promise.allSettled(
+      element
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished)
+    )
+  })
+  return locator.evaluate(style)
+}
+
+async function main() {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const base = 'http://127.0.0.1:' + server.address().port + prefix
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_EXECUTABLE,
+  })
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()))
+    await page.goto(base, { waitUntil: 'load' })
+    const nav = page.locator('#nav')
+    assert.equal((await nav.evaluate(style)).bg, 'rgba(0, 0, 0, 0)')
+    const link = nav.locator('.menus_item a.site-page').first()
+    await link.hover()
+    await afterTransitions(link)
+    assert.equal(await link.evaluate((e) => getComputedStyle(e, '::after').content), 'none')
+
+    const row = page.locator('.card-archives .card-archive-list-item a').first()
+    const before = await row.evaluate(style)
+    await row.hover()
+    const during = await row.evaluate(style)
+    const after = await afterTransitions(row)
+    for (const state of [during, after]) {
+      assert.equal(before.radius, state.radius)
+      assert.equal(before.padding, state.padding)
+    }
+    assert.notEqual(before.bg, after.bg)
+
+    const pagination = page.locator('#pagination a.page-number').first()
+    await pagination.hover()
+    assert.equal((await afterTransitions(pagination)).bg, 'rgb(237, 242, 250)')
+    await pagination.click()
+    await page.waitForLoadState('domcontentloaded')
+    assert.match(page.url(), /\/page\/\d+/)
+    const focus = await page.locator('#content-inner').evaluate((element) => {
+      element.focus()
+      return {
+        outline: getComputedStyle(element).outlineStyle,
+        shadow: getComputedStyle(element).boxShadow,
+      }
+    })
+    assert.deepEqual(focus, { outline: 'none', shadow: 'none' })
+    await pagination.focus()
+    await page.keyboard.press('Tab')
+    const keyboard = await page.evaluate(() => ({
+      visible: document.activeElement.matches(':focus-visible'),
+      outline: getComputedStyle(document.activeElement).outlineStyle,
+    }))
+    assert.deepEqual(keyboard, { visible: true, outline: 'solid' })
+
+    await page.goto(base + 'archives/', { waitUntil: 'load' })
+    assert.equal(await nav.evaluate((e) => getComputedStyle(e).backgroundImage), 'none')
+    assert.equal((await afterTransitions(nav.locator('#search-button a'))).color, 'rgb(23, 36, 55)')
+    await page.screenshot({ path: output('halo-v27-header.png') })
+    await page.goto(base, { waitUntil: 'load' })
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'dark'
+    })
+    await afterTransitions(pagination)
+    await pagination.hover()
+    assert.equal((await afterTransitions(pagination)).bg, 'rgb(40, 51, 70)')
+    assert.deepEqual(errors, [])
+    console.log('Archive geometry, keyboard focus, header and light/dark pagination passed')
+  } finally {
+    await browser.close()
+  }
+}
+
+main()
+  .catch((err) => {
+    console.error(err)
+    process.exitCode = 1
+  })
+  .finally(() => server.close())

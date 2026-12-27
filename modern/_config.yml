@@ -52,7 +52,9 @@ markdown:
     - markdown-it-sup
   anchors:
     level: 2
+    collisionSuffix: v
     permalink: true
+    permalinkClass: header-anchor
     permalinkSymbol: ''
 theme: halo-minimal
 feed:

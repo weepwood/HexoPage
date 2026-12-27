@@ -4,45 +4,76 @@ on:
     branches: [main]
     paths: ['.github/workflows/pages.yml', '.github/pages/**']
   workflow_dispatch:
+    inputs:
+      share_vendor:
+        type: boolean
+        description: 仅复用字节一致的整套第三方库，保留归档图片直链
+        default: false
+      share_images:
+        type: boolean
+        description: 合并内容完全相同的归档图片，部分历史图片直链将不再可用
+        default: false
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: hexopage-pages
   cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
-      - uses: actions/cache@v4
+          node-version: '24'
+          package-manager-cache: false
+      - name: 验证构建保护和当前工作树
+        run: |
+          npm test
+          npm run build
+          npm run check
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .pages-cache
-          key: halo-pages-${{ runner.os }}-${{ hashFiles('.github/pages/build-pages.py') }}-${{ hashFiles('.github/pages/pages-versions.json') }}
+          key: halo-pages-node24-${{ runner.os }}-${{ hashFiles('.github/pages/build-pages.py') }}-${{ hashFiles('.github/pages/pages-versions.json') }}
           restore-keys: |
-            halo-pages-${{ runner.os }}-${{ hashFiles('.github/pages/build-pages.py') }}-
-      - uses: actions/configure-pages@v5
+            halo-pages-node24-${{ runner.os }}-${{ hashFiles('.github/pages/build-pages.py') }}-
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         id: pages
       - name: 构建固定版本并验证关键产物
         env:
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
-        run: python3 .github/pages/build-pages.py
-      - uses: actions/upload-pages-artifact@v3
+          SHARE_VENDOR: ${{ (github.event_name == 'workflow_dispatch' && inputs.share_vendor) || (github.event_name == 'push' && vars.HEXOPAGE_SHARE_VENDOR == 'true') }}
+          SHARE_IMAGES: ${{ (github.event_name == 'workflow_dispatch' && inputs.share_images) || (github.event_name == 'push' && vars.HEXOPAGE_SHARE_IMAGES == 'true') }}
+        run: |
+          flags=()
+          if [[ "$SHARE_VENDOR" == "true" ]]; then
+            flags+=(--share-vendor)
+          fi
+          if [[ "$SHARE_IMAGES" == "true" ]]; then
+            flags+=(--share-images)
+          fi
+          python3 -X utf8 .github/pages/build-pages.py "${flags[@]}"
+          python3 -X utf8 tests/check_pages.py _pages --max-bytes 1000000000
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _pages
   deploy:
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         id: deployment

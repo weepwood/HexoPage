@@ -1,0 +1,2 @@
+# Archived image filenames contain a digest of the original bytes.
+source/images/archive/** -text

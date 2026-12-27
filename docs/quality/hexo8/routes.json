@@ -1,0 +1,80 @@
+[
+  {
+    "version": "main",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v1.0.0",
+    "source": "search.xml",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.0.0",
+    "source": "search-index.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.1.0",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.2.0",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.3.0",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.4.0",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.5.0",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.5.1",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.6.0",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.7.0",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.8.0",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  },
+  {
+    "version": "v2.8.1",
+    "source": "search-meta.json",
+    "pairs": 137,
+    "changes": 0
+  }
+]

@@ -1,0 +1,159 @@
+{
+  "version": "Hexo 8.1.2, web-vitals 6.2.3, Playwright 1.66.1",
+  "conditions": "Windows, Chromium headless, loopback server, external fonts allowed, no throttling, new contexts. Mobile emulates Pixel 7. Search open and Escape only. Not field metrics.",
+  "samples": [
+    {
+      "date": "2026-12-27T12:46:39.143Z",
+      "runs": [
+        {
+          "label": "desktop",
+          "url": "http://127.0.0.1:4000/HexoPage/",
+          "wallMs": 3304,
+          "vitals": {
+            "LCP": {
+              "value": 188,
+              "rating": "good"
+            },
+            "CLS": {
+              "value": 0.0005233670960728524,
+              "rating": "good"
+            },
+            "INP": {
+              "value": 24,
+              "rating": "good"
+            }
+          },
+          "ttfb": 4.699999988079071,
+          "resources": 22,
+          "transferBytes": 1036857,
+          "failed": []
+        },
+        {
+          "label": "mobile-emulated",
+          "url": "http://127.0.0.1:4000/HexoPage/",
+          "wallMs": 3279,
+          "vitals": {
+            "LCP": {
+              "value": 160,
+              "rating": "good"
+            },
+            "CLS": {
+              "value": 0,
+              "rating": "good"
+            },
+            "INP": {
+              "value": 16,
+              "rating": "good"
+            }
+          },
+          "ttfb": 2.199999988079071,
+          "resources": 21,
+          "transferBytes": 959824,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27T12:46:46.655Z",
+      "runs": [
+        {
+          "label": "desktop",
+          "url": "http://127.0.0.1:4000/HexoPage/",
+          "wallMs": 3325,
+          "vitals": {
+            "LCP": {
+              "value": 204,
+              "rating": "good"
+            },
+            "CLS": {
+              "value": 0.0005517491637597523,
+              "rating": "good"
+            },
+            "INP": {
+              "value": 24,
+              "rating": "good"
+            }
+          },
+          "ttfb": 5.300000011920929,
+          "resources": 22,
+          "transferBytes": 1036857,
+          "failed": []
+        },
+        {
+          "label": "mobile-emulated",
+          "url": "http://127.0.0.1:4000/HexoPage/",
+          "wallMs": 3334,
+          "vitals": {
+            "LCP": {
+              "value": 144,
+              "rating": "good"
+            },
+            "CLS": {
+              "value": 0.00018719002599902848,
+              "rating": "good"
+            },
+            "INP": {
+              "value": 24,
+              "rating": "good"
+            }
+          },
+          "ttfb": 2.5,
+          "resources": 21,
+          "transferBytes": 959824,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27T12:46:54.211Z",
+      "runs": [
+        {
+          "label": "desktop",
+          "url": "http://127.0.0.1:4000/HexoPage/",
+          "wallMs": 3356,
+          "vitals": {
+            "LCP": {
+              "value": 232,
+              "rating": "good"
+            },
+            "CLS": {
+              "value": 0.0003079662097988469,
+              "rating": "good"
+            },
+            "INP": {
+              "value": 24,
+              "rating": "good"
+            }
+          },
+          "ttfb": 5.0999999940395355,
+          "resources": 22,
+          "transferBytes": 1036857,
+          "failed": []
+        },
+        {
+          "label": "mobile-emulated",
+          "url": "http://127.0.0.1:4000/HexoPage/",
+          "wallMs": 3280,
+          "vitals": {
+            "LCP": {
+              "value": 176,
+              "rating": "good"
+            },
+            "CLS": {
+              "value": 0,
+              "rating": "good"
+            },
+            "INP": {
+              "value": 16,
+              "rating": "good"
+            }
+          },
+          "ttfb": 2.399999976158142,
+          "resources": 21,
+          "transferBytes": 959824,
+          "failed": []
+        }
+      ]
+    }
+  ]
+}

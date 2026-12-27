@@ -1,0 +1,81 @@
+[
+  {
+    "label": "desktop-chromium",
+    "width": [
+      1440,
+      1440
+    ],
+    "themes": [
+      "rgb(34, 45, 61)",
+      "rgb(229, 234, 242)"
+    ],
+    "formulas": 4,
+    "mathErrors": 0,
+    "counts": {
+      "code": 16,
+      "tabs": 17,
+      "notes": 36
+    },
+    "frames": [
+      {
+        "width": 1024,
+        "medianMs": 16.699999999999932,
+        "maxMs": 16.80000000000001
+      },
+      {
+        "width": 1440,
+        "medianMs": 16.699999999999818,
+        "maxMs": 16.799999999999955
+      },
+      {
+        "width": 1920,
+        "medianMs": 16.699999999999818,
+        "maxMs": 16.799999999999727
+      }
+    ],
+    "errors": [],
+    "failed": []
+  },
+  {
+    "label": "android-emulated-chromium",
+    "width": [
+      412,
+      412
+    ],
+    "themes": [
+      "rgb(34, 45, 61)",
+      "rgb(229, 234, 242)"
+    ],
+    "formulas": 4,
+    "mathErrors": 0,
+    "counts": {
+      "code": 16,
+      "tabs": 17,
+      "notes": 36
+    },
+    "frames": [],
+    "errors": [],
+    "failed": []
+  },
+  {
+    "label": "ios-emulated-webkit",
+    "width": [
+      390,
+      390
+    ],
+    "themes": [
+      "rgb(34, 45, 61)",
+      "rgb(229, 234, 242)"
+    ],
+    "formulas": 4,
+    "mathErrors": 0,
+    "counts": {
+      "code": 16,
+      "tabs": 17,
+      "notes": 36
+    },
+    "frames": [],
+    "errors": [],
+    "failed": []
+  }
+]
