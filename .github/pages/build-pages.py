@@ -25,7 +25,20 @@ BASE_PATH = urlsplit(BASE).path.rstrip('/')
 
 def run(*args, cwd=REPO):
     executable = shutil.which(args[0]) or args[0]
-    subprocess.run([executable, *args[1:]], cwd=cwd, check=True)
+    # Keep Hexo's site timezone, but run Node with the same process timezone
+    # as the existing Pages builds. Otherwise 16 published permalinks move.
+    subprocess.run([executable, *args[1:]], cwd=cwd, check=True, env={**os.environ, 'TZ': 'UTC'})
+
+
+def stabilize_legacy_dates(posts):
+    # Only the v1.0.0 snapshot used the time of extraction for missing dates.
+    # Its published pages report 2026-11-25T10:42:04Z (18:42:04 in Shanghai).
+    for post in posts.rglob('*.md'):
+        text = post.read_text(encoding='utf-8')
+        front = re.match(r'\A---\n(.*?)\n---', text, re.S)
+        if front and not re.search(r'^date\s*:', front[1], re.M):
+            pos = front.end(1)
+            post.write_text(text[:pos] + '\ndate: 2026-11-25 18:42:04' + text[pos:], encoding='utf-8')
 
 
 def rebase_assets(public, prefix):
@@ -142,6 +155,8 @@ def site_config(root, url, work, current):
 
 
 def render_snapshot(work, destinations, version, sha, output):
+    if version == 'v1.0.0':
+        stabilize_legacy_dates(work / 'source/_posts')
     optimized = (work / 'butterfly-optimized/prepare.py').is_file()
     if (work / 'modern/prepare.py').is_file() and not optimized:
         build_modern(work, destinations, version, sha, output)

@@ -16,9 +16,9 @@ class Links(HTMLParser):
         self.comments = []
         self.edit = []
         self.ids = set()
-        self.tab_ids = set()
+        self.fragments = set()
         self.panels = set()
-        self.ambiguous_tabs = False
+        self.duplicates = set()
         self.targets = set()
 
     def handle_starttag(self, tag, attrs):
@@ -28,14 +28,15 @@ class Links(HTMLParser):
             self.edit.append(attrs.get('href', ''))
         if 'id' in attrs:
             key = attrs['id']
-            is_tab = 'tabs' in classes or 'tab-item-content' in classes
-            if key in self.tab_ids or (is_tab and key in self.ids):
-                self.ambiguous_tabs = True
+            if key in self.ids:
+                self.duplicates.add(key)
             self.ids.add(key)
-            if is_tab:
-                self.tab_ids.add(key)
             if 'tab-item-content' in classes:
                 self.panels.add(key)
+        if tag == 'a':
+            href = attrs.get('href') or ''
+            if href.startswith('#') and len(href) > 1:
+                self.fragments.add(unquote(href[1:]))
         if tag == 'button' and 'data-href' in attrs:
             self.targets.add(attrs['data-href'].lstrip('#'))
         if tag == 'link' and attrs.get('rel') == 'canonical':
@@ -69,6 +70,10 @@ def check(public, base):
     rows = json.loads((public / 'search-meta.json').read_text(encoding='utf-8'))
     articles = {route(r['url']) for r in rows}
     require(len(articles) == len(rows) > 0, 'Empty/duplicate article routes')
+    # Compare with the URLs actually published by Pages. Two local builds can
+    # agree while both differ from production if the runner timezone drifts.
+    published = set(Path(__file__).with_name('published-routes.txt').read_text(encoding='utf-8').splitlines())
+    require(published <= articles, f'{len(published - articles)} published article URLs changed')
     entry = json.loads((public / 'pagefind/pagefind-entry.json').read_text(encoding='utf-8'))
     require(entry['languages']['zh']['page_count'] == len(rows), 'Incomplete Chinese Pagefind index')
     for xml in ('sitemap.xml', 'atom.xml', 'search.xml'):
@@ -115,7 +120,10 @@ def check(public, base):
         if relative in articles:
             if len(links.edit) == 1 and links.edit[0].startswith(edit_prefix):
                 edit_targets.add(unquote(links.edit[0][len(edit_prefix):]))
-            require(not links.ambiguous_tabs and links.targets == links.panels, 'Invalid tab IDs ' + name)
+            require(links.targets == links.panels, 'Invalid tab IDs ' + name)
+            require(not links.duplicates, f'Duplicate IDs in {name}: {sorted(links.duplicates)}')
+            broken = links.fragments - links.ids
+            require(not broken, f'Broken fragments in {name}: {sorted(broken)}')
             require(len(links.comments) == 1 and links.comments[0] not in comments and links.comments[0],
                     'Missing/duplicate Giscus key ' + name)
             comments.update(links.comments)

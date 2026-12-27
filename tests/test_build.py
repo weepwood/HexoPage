@@ -16,6 +16,43 @@ SPEC.loader.exec_module(pages)
 
 
 class BuildTest(unittest.TestCase):
+    def test_recovered_diagrams_are_self_contained_and_match_their_archive_names(self):
+        from urllib.parse import unquote
+        import xml.etree.ElementTree as ET
+
+        manifest = json.loads((ROOT / 'butterfly-optimized/assets/images.json').read_text(encoding='utf-8'))
+        for filename in ('Git工作流.svg', '三阶行列式的计算.png'):
+            item = next(data for url, data in manifest.items() if unquote(url).endswith('/' + filename))
+            self.assertIn('file', item, filename)
+            path = ROOT / 'source' / item['file'].lstrip('/')
+            data = path.read_bytes()
+            self.assertEqual(path.stem, hashlib.sha256(data).hexdigest()[:24])
+            self.assertEqual(len(data), item['bytes'])
+            if path.suffix == '.svg':
+                for element in ET.fromstring(data).iter():
+                    for attr, value in element.attrib.items():
+                        if attr.rsplit('}', 1)[-1] in ('href', 'src'):
+                            self.assertTrue(value.startswith('#'))
+
+    def test_build_timezone_is_independent_of_the_shell(self):
+        from unittest.mock import patch
+        with patch.object(pages.subprocess, 'run') as spawn:
+            pages.run('npm', 'run', 'build')
+            self.assertEqual(spawn.call_args.kwargs['env']['TZ'], 'UTC')
+
+    def test_legacy_date_fallback_only_applies_to_undated_posts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            posts = Path(folder)
+            known = posts / 'known.md'
+            missing = posts / 'undated.md'
+            unchanged = '---\ntitle: Hello\ndate: 2020-05-16 01:10:00\n---\nOriginal'
+            known.write_text(unchanged, encoding='utf-8')
+            missing.write_text('---\ntitle: Other\n---\nBody', encoding='utf-8')
+            pages.stabilize_legacy_dates(posts)
+            pages.stabilize_legacy_dates(posts)
+            self.assertEqual(known.read_text(encoding='utf-8'), unchanged)
+            self.assertEqual(missing.read_text(encoding='utf-8').count('date: 2026-11-25 '), 1)
+
     def test_two_preview_themes_use_the_same_markdown_renderer_dependencies(self):
         engine = json.loads((ROOT / 'engine-next/package.json').read_text(encoding='utf-8'))
         modern = json.loads((ROOT / 'modern/package.json').read_text(encoding='utf-8'))

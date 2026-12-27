@@ -2,8 +2,31 @@
 from pathlib import Path
 import shutil,re
 
+
+def repair_fragments(posts):
+    """Repair known dead links in the build copy before Hexo generates feeds."""
+    css = posts / 'WebFrontEnd/CSS学习笔记.md'
+    if css.is_file():
+        text = css.read_text(encoding='utf-8')
+        if '](#flex-direction属性)' in text:
+            css.write_text(text.replace('](#flex-direction属性)', '](#flex-direction-属性)'), encoding='utf-8')
+
+    # The published source contains only four references. Keep numbers 5
+    # and 6 visible, without sending readers to nonexistent destinations.
+    article = posts / 'Biology/千种植物转录组计划.md'
+    if article.is_file():
+        text = article.read_text(encoding='utf-8')
+        visible = re.sub(r'<!--.*?-->', '', text, flags=re.S)
+        for number in (5, 6):
+            if not re.search(fr'''id=["']ref-CR{number}["']''', visible):
+                text = text.replace(f'[{number}](#ref-CR{number})',
+                                    f'<span title="原文未列出这条参考文献">{number}</span>')
+        article.write_text(text, encoding='utf-8')
+
+
 def prepare(work):
     theme=work/'themes/butterfly'; opt=work/'butterfly-optimized'
+    repair_fragments(work / 'source/_posts')
     # Install the dedicated engine only in the disposable build tree.
     engine = work / 'engine-next'
     for name in ('package.json', 'package-lock.json'):

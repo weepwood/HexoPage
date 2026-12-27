@@ -46,7 +46,14 @@ jobs:
       - name: 构建固定版本并验证关键产物
         env:
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
-        run: python3 -X utf8 .github/pages/build-pages.py ${{ inputs.share_images && '--share-images' || '' }}
+          SHARE_IMAGES: ${{ (github.event_name == 'workflow_dispatch' && inputs.share_images) || (github.event_name == 'push' && vars.HEXOPAGE_SHARE_IMAGES == 'true') }}
+        run: |
+          flags=()
+          if [[ "$SHARE_IMAGES" == "true" ]]; then
+            flags+=(--share-images)
+          fi
+          python3 -X utf8 .github/pages/build-pages.py "${flags[@]}"
+          python3 -X utf8 tests/check_pages.py _pages --max-bytes 1000000000
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _pages

@@ -13,6 +13,7 @@
     "dev": "npm run build && npm run server",
     "test": "python -X utf8 -m unittest discover -s tests -v",
     "check": "python -X utf8 tests/check-site.py public",
+    "check:pages": "python -X utf8 tests/check_pages.py _pages",
     "compare": "python -X utf8 .github/pages/build-pages.py --compare v2.8.1",
     "check:modern": "python -X utf8 .github/pages/build-pages.py --check-modern",
     "test:accessibility": "node tests/accessibility.cjs public",

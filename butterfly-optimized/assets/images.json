@@ -516,7 +516,14 @@
     "height": 451
   },
   "https://cdn.jsdelivr.net/gh/halo-blog/cdn-blog-img-a@main/img/Git%E5%B7%A5%E4%BD%9C%E6%B5%81.svg": {
-    "status": "unavailable"
+    "file": "/images/archive/f30bfb2314a61305609c9cbc.svg",
+    "origin": "https://github.com/weepwoood/cdn-blog-img-a/blob/74039b6b9032f92c7f5f2ae2d81f4b1f6f96a171/img/Git工作流.svg",
+    "format": "svg",
+    "bytes": 13189,
+    "original_bytes": 13260,
+    "width": 322,
+    "height": 322,
+    "note": "Removed the external diagrams.net FAQ link from the SVG fallback text."
   },
   "https://cdn.jsdelivr.net/gh/halo-blog/cdn-blog-img-a@main/img/GitHubSSH.png": {
     "file": "/images/archive/8e5adb4d4fd221e24d232cde.webp",
@@ -2782,7 +2789,12 @@
     "recovered_from": "weepwood/Blog/Image/2.2 处理机调度/SJF调度算法的性能.png"
   },
   "https://halo-blog-img.oss-cn-hangzhou.aliyuncs.com/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/%E4%B8%89%E9%98%B6%E8%A1%8C%E5%88%97%E5%BC%8F%E7%9A%84%E8%AE%A1%E7%AE%97.png": {
-    "status": "unavailable"
+    "file": "/images/archive/a6eddeb73644300d0acb1a03.png",
+    "origin": "https://github.com/weepwoood/cdn-blog-img-a/blob/74039b6b9032f92c7f5f2ae2d81f4b1f6f96a171/img/三阶行列式的计算.png",
+    "bytes": 870922,
+    "original_bytes": 870922,
+    "width": 1652,
+    "height": 857
   },
   "https://halo-blog-img.oss-cn-hangzhou.aliyuncs.com/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/%E4%B8%8D%E5%90%8C%E5%8F%82%E8%80%83%E6%A8%A1%E5%9E%8B.png": {
     "file": "/images/archive/b2c86a9ca721bed6214676a7.webp",
