@@ -1,0 +1,144 @@
+"""Check a complete, optimized Butterfly site, including the versioned URL prefix."""
+import argparse
+import json
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+        self.canonical = []
+        self.images = []
+        self.comments = []
+        self.edit = []
+        self.ids = set()
+        self.tab_ids = set()
+        self.panels = set()
+        self.ambiguous_tabs = False
+        self.targets = set()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = attrs.get('class', '').split()
+        if 'post-edit-link' in classes:
+            self.edit.append(attrs.get('href', ''))
+        if 'id' in attrs:
+            key = attrs['id']
+            is_tab = 'tabs' in classes or 'tab-item-content' in classes
+            if key in self.tab_ids or (is_tab and key in self.ids):
+                self.ambiguous_tabs = True
+            self.ids.add(key)
+            if is_tab:
+                self.tab_ids.add(key)
+            if 'tab-item-content' in classes:
+                self.panels.add(key)
+        if tag == 'button' and 'data-href' in attrs:
+            self.targets.add(attrs['data-href'].lstrip('#'))
+        if tag == 'link' and attrs.get('rel') == 'canonical':
+            self.canonical.append(attrs['href'])
+        if tag == 'img':
+            self.images.append(attrs.get('src', ''))
+        if attrs.get('id') == 'halo-comments':
+            self.comments.append(attrs.get('data-key'))
+        if tag in ('a', 'script', 'link', 'img'):
+            url = attrs.get('src') or attrs.get('href')
+            if url and not url.startswith('#'):
+                self.links.append(url)
+
+
+def check(public, base):
+    base = base.rstrip('/') + '/'
+    prefix = urlsplit(base).path
+    files = {p.relative_to(public).as_posix() for p in public.rglob('*') if p.is_file()}
+    problems = set()
+    def require(condition, message):
+        if not condition:
+            problems.add(message)
+
+    def exists(path):
+        # Hexo routes are case-sensitive on Pages, even for Windows previews.
+        return path in files or path.rstrip('/') + '/index.html' in files or (not path and 'index.html' in files)
+
+    def route(url):
+        return unquote(urlsplit(urljoin(base, url)).path.removeprefix(prefix))
+
+    rows = json.loads((public / 'search-meta.json').read_text(encoding='utf-8'))
+    articles = {route(r['url']) for r in rows}
+    require(len(articles) == len(rows) > 0, 'Empty/duplicate article routes')
+    entry = json.loads((public / 'pagefind/pagefind-entry.json').read_text(encoding='utf-8'))
+    require(entry['languages']['zh']['page_count'] == len(rows), 'Incomplete Chinese Pagefind index')
+    for xml in ('sitemap.xml', 'atom.xml', 'search.xml'):
+        tree = ET.parse(public / xml)
+        if xml == 'sitemap.xml':
+            urls = {route(e.text) for e in tree.findall('.//{*}loc')}
+            require(articles <= urls, f'{len(articles - urls)} articles missing from sitemap')
+        else:
+            content = Links()
+            for e in tree.findall('.//{*}content'):
+                content.feed(e.text or '')
+            for src in content.images:
+                require(src.startswith((base, prefix)) and exists(route(src)),
+                        f'{xml} contains missing or nonlocal images')
+    comments = set()
+    edit_prefix = 'https://github.com/weepwood/HexoPage/edit/main/source/'
+    source = Path(__file__).resolve().parents[1] / 'source'
+    post_files = {p.relative_to(source).as_posix() for p in (source / '_posts').rglob('*.md')}
+    edit_targets = set()
+    aliases = 0
+    html_files = sorted(name for name in files if name.endswith('.html') and not name.startswith('versions/'))
+    require('404.html' in html_files, 'Missing custom 404 page')
+    for name in html_files:
+        data = (public / name).read_text(encoding='utf-8')
+        links = Links()
+        links.feed(data)
+        relative = name.removesuffix('index.html')
+        page = base + relative
+        if 'http-equiv="refresh"' in data:
+            require('<html' in data and 'noindex' in data and len(links.canonical) == 1
+                    and links.canonical[0].startswith(base),
+                    'Invalid alias document ' + name)
+            require(len(links.canonical) == 1 and route(links.canonical[0]) in articles,
+                    'Broken alias ' + name)
+            aliases += 1
+        elif '<body' in data:
+            require([unquote(u).removesuffix('index.html') for u in links.canonical] == [page],
+                    'Invalid canonical ' + name)
+        if name in ('index.html', 'archives/index.html'):
+            require(data.count('fetchpriority="high"') == 1, 'Missing primary image priority ' + name)
+        if name == '404.html':
+            require('noindex' in data and prefix in links.links and prefix + 'archives/' in links.links,
+                    'Missing noindex or recovery navigation in 404.html')
+        if relative in articles:
+            if len(links.edit) == 1 and links.edit[0].startswith(edit_prefix):
+                edit_targets.add(unquote(links.edit[0][len(edit_prefix):]))
+            require(not links.ambiguous_tabs and links.targets == links.panels, 'Invalid tab IDs ' + name)
+            require(len(links.comments) == 1 and links.comments[0] not in comments and links.comments[0],
+                    'Missing/duplicate Giscus key ' + name)
+            comments.update(links.comments)
+        for src in links.images:
+            require(src.startswith((base, prefix, 'data:')), 'Nonlocal image in ' + name)
+        for url in links.links:
+            resolved = urlsplit(urljoin(page, url))
+            if resolved.netloc != urlsplit(base).netloc:
+                continue
+            require(resolved.path.startswith(prefix) and exists(route(resolved.path)),
+                    'Missing local link ' + unquote(resolved.path))
+    require(len(comments) == len(rows), 'Missing article pages')
+    require(edit_targets == post_files, f'{len(post_files - edit_targets)} missing GitHub edit links')
+    require(aliases >= 11, 'Missing compatibility redirects')
+    print(f'Checked {len(html_files)} HTML files, {len(articles)} posts, {aliases} aliases, '
+          f'{len(comments)} unique Giscus keys')
+    if problems:
+        raise SystemExit('\n'.join(sorted(problems)))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('public', type=Path)
+    parser.add_argument('--base', default='https://weepwood.github.io/HexoPage')
+    args = parser.parse_args()
+    check(args.public, args.base)

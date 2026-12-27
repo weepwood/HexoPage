@@ -10,7 +10,7 @@
 .article-sort-item .article-sort-item-img{border-radius:8px;overflow:hidden}
 #page .category-list-link{color:var(--halo-text);transition:color var(--halo-fast)}
 #page .category-list-link:hover{color:var(--halo-link)}
-#page .category-list-count{color:var(--halo-muted);font-variant-numeric:tabular-nums}
+#page .category-lists .category-list .category-list-count{color:var(--halo-muted);font-variant-numeric:tabular-nums}
 #page .tag-cloud-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 0}
 #page .tag-cloud-list a{font-size:14px!important;color:var(--halo-link)!important;background:var(--halo-raised);border:1px solid var(--halo-rule);border-radius:8px!important;margin:0;padding:7px 12px;line-height:1.6;transition:background-color var(--halo-fast),color var(--halo-fast),border-color var(--halo-fast)}
 #page .tag-cloud-list a:hover{background:var(--halo-hover)!important;border-color:var(--halo-accent);color:var(--halo-link)!important;transform:none!important}
@@ -20,3 +20,14 @@
 #article-container .tabs>.nav-tabs>.tab button{color:var(--halo-muted);background:transparent;transition:color var(--halo-fast),background-color var(--halo-fast)}
 #article-container .tabs>.nav-tabs>.tab.active button{color:var(--halo-link);background:var(--halo-surface);box-shadow:inset 0 -2px var(--halo-accent)}
 #article-container .tabs>.tab-contents{background:var(--halo-surface)}
+
+/* The built-in 404 layout uses a local illustration and works without JavaScript. */
+#error-wrap .error-content{background:var(--halo-surface);color:var(--halo-text);border-radius:var(--halo-radius);box-shadow:var(--halo-shadow);transition:none;overflow:hidden}
+#error-wrap .error-content .error-img{background-color:#fff;background-size:contain;background-repeat:no-repeat}
+#error-wrap .error-content .error-info{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#error-wrap .error-content .error-info .error_title{margin:0;color:var(--halo-text);font-size:clamp(54px,8vw,92px);line-height:1;letter-spacing:-.04em}
+#error-wrap .error-content .error-info .error_subtitle{margin:0;font-size:18px;color:var(--halo-muted)}
+#error-wrap .error-content .error-info nav{display:flex;gap:10px}
+#error-wrap .error-content .error-info nav a{margin:0;padding:8px 16px;background:var(--halo-accent);color:var(--halo-accent-ink);border-radius:var(--halo-small-radius)}
+#error-wrap .error-content .error-info nav a:last-child{background:var(--halo-hover);color:var(--halo-link)}
+#error-wrap .error-content .error-info nav a:hover{text-decoration:underline;text-underline-offset:3px}

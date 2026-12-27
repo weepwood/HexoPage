@@ -25,5 +25,15 @@
 #article-container details>summary{color:var(--halo-text)}
 #article-container .highlight .copy-button:focus-visible{outline:2px solid var(--halo-focus);outline-offset:3px}
 #article-container .note.warning.modern>p{color:#684707}
-[data-theme=dark] #article-container .note.warning.modern>p{color:#f3d5a0}
+/* Preserve the meaning of legacy color annotations on both reading surfaces. */
+#article-container font[color="#33a3dc" i]{color:var(--halo-link)}
+#article-container font:is([color="#faa755" i],[color="#d9730d" i]){color:var(--halo-warm)}
+#article-container font:is([color="#ea66a6" i],[color="#ef5b9c" i],[color="#ad1a72" i]){color:var(--halo-pink)}
+#article-container font:is([color="#e03e3e" i],[color="#ff666" i],[color="#dc3545" i]){color:var(--halo-danger)}
+#article-container font:is([color="#32cd32" i],[color="#0f7b6c" i]){color:var(--halo-green)}
+#article-container font[color="#343a40" i]{color:var(--halo-text)}
+[data-theme=dark] #article-container details>summary{background:var(--halo-hover)}
+[data-theme=dark] #article-container a:not(.fancybox):not(.link-card):not(.header-anchor){color:var(--halo-link)}
+[data-theme=dark] #article-container .note.warning.modern{background:var(--halo-raised);border-color:var(--halo-warm)}
+[data-theme=dark] #article-container .note.warning.modern>p{color:var(--halo-warm)}
 @media(max-width:600px){ #post #article-container{overflow-wrap:anywhere;font-size:15px;line-height:1.85}#article-container .highlight,#article-container .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}#article-container .tabs .nav-tabs{overflow-x:auto;flex-wrap:nowrap}}

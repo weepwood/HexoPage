@@ -1,13 +1,7 @@
 {
   "name": "butterfly-optimized",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
+  "description": "HALO assets, search indexer and browser checks",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
@@ -15,13 +9,15 @@
     "@fortawesome/fontawesome-free": "5.15.4",
     "clean-css": "5.3.3",
     "font-awesome-animation": "0.3.0",
-    "jquery": "3.7.1",
+    "jquery": "3.8.0",
     "mathjax": "3.2.2",
     "pagefind": "1.6.0",
     "terser": "5.51.4"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
-    "web-vitals": "5.1.0"
-  }
+    "playwright": "1.66.1",
+    "web-vitals": "6.2.3"
+  },
+  "private": true
 }

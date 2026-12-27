@@ -9,7 +9,10 @@ def prepare(repo, stage):
     modern = repo / 'modern'
     for name in ('package.json', 'package-lock.json', '_config.yml'):
         shutil.copy2(modern / name, stage / name)
-    shutil.copytree(repo / 'source', stage / 'source', dirs_exist_ok=True)
+    (stage / 'scripts').mkdir(exist_ok=True)
+    shutil.copy2(repo / 'engine-next/renderer.js', stage / 'scripts/renderer.js')
+    shutil.copytree(repo / 'source', stage / 'source', dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns('_drafts', 'node_modules'))
     (stage / 'source/CNAME').unlink(missing_ok=True)
     theme = stage / 'themes/halo-minimal'
     shutil.copytree(modern / 'theme', theme, dirs_exist_ok=True)

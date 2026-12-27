@@ -3,6 +3,7 @@
 #recent-posts>.recent-post-item>.recent-post-info{margin-top:0;padding:24px clamp(20px,2.5vw,36px)}
 #recent-posts>.recent-post-item>.recent-post-info>.article-title{font-size:clamp(19px,1.7vw,26px);font-weight:650;line-height:1.4;letter-spacing:-.022em;color:var(--halo-text);-webkit-line-clamp:2;margin-bottom:9px;transition:color var(--halo-fast)}
 #recent-posts>.recent-post-item>.recent-post-info>.article-meta-wrap,#recent-posts>.recent-post-item>.recent-post-info>.article-meta-wrap a{font-size:12px;color:var(--halo-muted);line-height:1.6}
+#recent-posts>.recent-post-item>.recent-post-info>.article-meta-wrap .sticky{color:var(--halo-warm)}
 #recent-posts>.recent-post-item>.recent-post-info>.content{font-size:14px;line-height:1.7;color:var(--halo-muted);margin-top:9px;-webkit-line-clamp:2}
 #recent-posts .recent-post-item .post_cover img{transition:transform 420ms var(--halo-ease)}
 #aside-content .card-widget{padding:22px}

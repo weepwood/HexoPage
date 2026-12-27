@@ -1,6 +1,6 @@
 from pathlib import Path
 import re, shutil, subprocess, json, html, importlib.util, xml.etree.ElementTree as ET
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urlsplit, urljoin
 from html.parser import HTMLParser
 
 class Text(HTMLParser):
@@ -35,6 +35,8 @@ def prepare(work):
     s=re.sub(r'(?m)^    - <script defer src="https://cdn.jsdelivr.net/npm/hexo-theme-volantis@latest/source/js/issues.min.js"></script>\n','',s)
     s=s.replace('enter_transitions: true','enter_transitions: false').replace('instantpage: true','instantpage: false').replace('lazyload: false\n  count:','lazyload: true\n  count:')
     s=s.replace('https://github.com/lanqilu','https://github.com/weepwood')
+    s=s.replace('https://github.com/halo-blog/halo-blog-hexo/tree/main/source/',
+                'https://github.com/weepwood/HexoPage/edit/main/source/')
     # Keep original theme and cover layout; only refine style and expensive loading.
     s=s.replace('    - <link rel="stylesheet" href="/css/main.css">','    - <link rel="stylesheet" href="/css/main.css">\n    - <link rel="stylesheet" href="/css/halo-refine.css">')
     # main.css already imports this stylesheet; avoid a duplicate network request.
@@ -60,7 +62,8 @@ def prepare(work):
         js=js[:start]+'  const tocFn = function () { window.haloInitToc() }\n\n'+js[end:]
         main.write_text(toc.read_text()+';\n'+(opt/'reading.js').read_text()+';\n'+(opt/'navigation.js').read_text()+';\n'+js)
 
-    subprocess.run(['npm','ci','--ignore-scripts','--no-audit','--no-fund'],cwd=opt,check=True)
+    subprocess.run([shutil.which('npm') or 'npm', 'ci', '--omit=dev', '--ignore-scripts',
+                    '--no-audit', '--no-fund'], cwd=opt, check=True)
     spec=importlib.util.spec_from_file_location('compat',opt/'compat.py');compat=importlib.util.module_from_spec(spec);spec.loader.exec_module(compat);compat.prepare(work)
     spec=importlib.util.spec_from_file_location('comments',opt/'comments.py');comments=importlib.util.module_from_spec(spec);spec.loader.exec_module(comments);comments.prepare(work)
     n=opt/'node_modules';dst=work/'source/vendor'
@@ -81,19 +84,34 @@ def finish(work,root):
         title=e.findtext('title') or '';url=e.findtext('url') or '';content=e.findtext('content') or ''; parser=Text();parser.feed(content);plain=re.sub(r'\s+',' ',' '.join(parser.parts)).strip();meta.append({'title':title,'url':url});full.append({'title':title,'url':url,'text':plain})
     for name,data in [('search-meta.json',meta),('search-full.json',full)]: (public/name).write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     if len(full)!=len(list((work/'source/_posts').rglob('*.md'))):raise RuntimeError('search count mismatch')
+    base = json.loads((work / '_config.pages.json').read_text(encoding='utf-8'))['url']
     for source in json.loads((work/'butterfly-optimized/undated.json').read_text()):
         row=next((r for r in meta if unquote(urlsplit(r['url']).path).endswith('/'+source+'/')),None)
         if row:
             alias=public/'2026/11/25'/source/'index.html';alias.parent.mkdir(parents=True,exist_ok=True)
-            target=html.escape(row['url'] if row['url'].startswith('/') else root+row['url'],quote=True)
-            alias.write_text(f'<!doctype html><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"0;url={target}\"><link rel=\"canonical\" href=\"{target}\"><a href=\"{target}\">文章已迁移</a>',encoding='utf-8')
+            if alias.exists():
+                raise RuntimeError(f'Alias would overwrite an article: {source}')
+            route = row['url'] if row['url'].startswith('/') else root + row['url']
+            target = html.escape(route, quote=True)
+            canonical = html.escape(urljoin(base, route), quote=True)
+            alias.write_text(
+                '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+                '<meta name="robots" content="noindex,follow"><title>文章已迁移</title>'
+                f'<meta http-equiv="refresh" content="0;url={target}">'
+                f'<link rel="canonical" href="{canonical}"></head><body>'
+                f'<a href="{target}">文章已迁移</a></body></html>', encoding='utf-8')
     # Browser-native lazy loading; first cover and avatar stay eager. Keep image URLs unchanged.
     for page in public.rglob('*.html'):
-        s=page.read_text(encoding='utf-8'); first=[False]
+        s = page.read_text(encoding='utf-8')
+        primary = 'data-move-multiple' if 'id="springBanner"' in s else 'post_bg'
+        prioritized = False
         def img(m):
-            v=m[0]
-            if 'avatar-img' in v or ('post_bg' in v and not first[0]):
-                if 'post_bg' in v:first[0]=True
+            nonlocal prioritized
+            v = m[0]
+            if primary in v and not prioritized:
+                prioritized = True
+                return v.replace('<img', '<img fetchpriority="high"', 1)
+            if 'avatar-img' in v:
                 return v
             return v if re.search(r'\bloading=',v) else v.replace('<img','<img loading="lazy" decoding="async"',1)
         s=re.sub(r'<img\b[^>]*>',img,s,flags=re.I);page.write_text(s,encoding='utf-8')
@@ -103,7 +121,16 @@ def finish(work,root):
     q=work/'butterfly-optimized/quality.py'
     spec=importlib.util.spec_from_file_location('quality',q);quality=importlib.util.module_from_spec(spec);spec.loader.exec_module(quality);quality.finish(work,root);quality.seo(work,root)
     spec=importlib.util.spec_from_file_location('comments',work/'butterfly-optimized/comments.py');comments=importlib.util.module_from_spec(spec);spec.loader.exec_module(comments);comments.finish(work,root)
-    subprocess.run([str(work/'butterfly-optimized/node_modules/.bin/pagefind'),'--site',str(public),'--root-selector','#article-container','--glob','20*/**/index.html','--force-language','zh','--exclude-selectors','.headerlink,.highlight-tools,.copy-button'],cwd=work,check=True)
+    package = work / 'butterfly-optimized/node_modules/pagefind'
+    cli = package / json.loads((package / 'package.json').read_text(encoding='utf-8'))['bin']
+    # data-pagefind-body already limits indexing to article text. A stricter
+    # root selector would hide Butterfly's H1 and discard every result title.
+    subprocess.run(['node', str(cli), '--site', str(public),
+                    '--glob', '20*/**/index.html', '--force-language', 'zh',
+                    '--exclude-selectors', '.headerlink,.highlight-tools,.copy-button'], cwd=work, check=True)
+    languages = json.loads((public/'pagefind/pagefind-entry.json').read_text(encoding='utf-8'))['languages']
+    if languages.get('zh', {}).get('page_count') != len(meta):
+        raise RuntimeError('Pagefind article count mismatch')
     if not (public/'pagefind/pagefind.js').is_file():raise RuntimeError('Pagefind bundle missing')
     for name,limit in {'index.html':60000,'css/index.css':220000,'js/main.js':32000,'search-meta.json':50000}.items():
         if not 0<(public/name).stat().st_size<=limit:raise RuntimeError('asset exceeds budget: '+name)

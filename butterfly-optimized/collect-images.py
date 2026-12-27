@@ -71,7 +71,8 @@ def main():
                     return url,{'file':'/images/archive/'+name,'bytes':len(content),'original_bytes':len(data),'width':width,'height':height}
                 except Exception: continue
         return url,{'status':'unavailable'}
-    result={}
+    # Keep local source aliases and archives absent from the sampled pages.
+    result=previous.copy()
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         for i,(url,row) in enumerate(pool.map(fetch,sorted(scan.urls)),1):
             result[url]=row
