@@ -34,6 +34,10 @@ body {
     radial-gradient(ellipse at 14% 0%, rgba(70, 101, 156, 0.12), transparent 40rem),
     var(--halo-canvas);
 }
+::selection {
+  background: var(--halo-accent);
+  color: var(--halo-accent-ink);
+}
 #content-inner {
   --light_bg_color: var(--halo-surface);
   --dark_bg_color: var(--halo-surface);

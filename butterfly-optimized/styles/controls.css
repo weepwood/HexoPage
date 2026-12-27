@@ -1,5 +1,15 @@
+#rightside #rightside-config-hide:not(.show) {
+  visibility: hidden;
+}
+#rightside #rightside_config i {
+  animation: none;
+}
 #rightside > div > button,
 #rightside > div > a {
+  width: 34px;
+  height: 34px;
+  margin: 4px 4px 0 0;
+  outline-offset: -3px;
   background: var(--halo-surface);
   color: var(--halo-muted);
   border: 1px solid var(--halo-rule);
@@ -10,14 +20,39 @@
     color var(--halo-fast),
     transform var(--halo-fast);
 }
-#rightside > div > button:hover,
-#rightside > div > a:hover {
+#rightside > div > :is(button, a):is(:hover, :focus-visible) {
   background: var(--halo-hover);
   color: var(--halo-link);
 }
 
 #pagination .pagination {
-  outline: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+#pagination .pagination .page-number {
+  margin: 0;
+}
+#pagination .pagination a.extend {
+  position: absolute;
+  width: min(64px, 15%);
+  min-width: 34px;
+  line-height: calc(2rem - 2px);
+}
+#pagination a.prev {
+  left: 0;
+}
+#pagination a.next {
+  right: 0;
+}
+@media (max-width: 600px) {
+  #pagination .pagination {
+    margin-inline: 32px;
+    gap: 4px;
+  }
 }
 #pagination :is(.page-number, .extend) {
   background: var(--halo-surface);
@@ -30,9 +65,7 @@
     color var(--halo-fast),
     border-color var(--halo-fast);
 }
-#pagination a.page-number:hover,
-#pagination a.extend.prev:hover,
-#pagination a.extend.next:hover {
+#pagination .pagination a:is(.page-number, .extend):is(:hover, :focus-visible) {
   background: var(--halo-hover) !important;
   color: var(--halo-link) !important;
   border-color: var(--halo-accent);
@@ -48,5 +81,5 @@
 }
 #pagination a:focus-visible {
   outline: 2px solid var(--halo-focus);
-  outline-offset: 3px;
+  outline-offset: -4px;
 }

@@ -45,6 +45,10 @@ def prepare(work):
     # main.css already imports this stylesheet; avoid a duplicate network request.
     s=re.sub(r'(?m)^    - <link rel="stylesheet" href="/css/bilibiliBanner.css"[^\n]*\n','',s)
     cfg.write_text(s)
+    # Navigation and friend cards are both owned by the optimized modules.
+    # Skip link.css here so its forced white text and -85px offset never ship in main.css.
+    main_css = work / 'source/css/main.css'
+    main_css.write_text(main_css.read_text().replace('@import "link.css";', ''))
     css=work/'source/css/butterfly.css'; c=css.read_text();c=re.sub(r'@font-face\s*\{\s*font-family:\s*(?:HarmonyOS_Sans_SC_Regular|MyFont);[^}]+\}','',c);c=c.replace('font-family: "HarmonyOS_Sans_SC_Regular";','font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;').replace('font-family: MyFont !important','font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important');c=re.sub(r'cursor: url\(https?://[^)]+\), default','cursor: auto',c);css.write_text(c)
     style_dir=opt/'styles'
     order=json.loads((style_dir/'order.json').read_text())

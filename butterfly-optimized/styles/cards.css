@@ -15,11 +15,7 @@
 }
 [data-theme='dark'] #recent-posts > .recent-post-item,
 [data-theme='dark'] #aside-content .card-widget,
-[data-theme='dark'] #post,
-[data-theme='dark'] #page,
-[data-theme='dark'] #archive,
-[data-theme='dark'] #tag,
-[data-theme='dark'] #category {
+[data-theme='dark'] :is(#post, #page, #archive, #tag, #category) {
   background: var(--halo-surface);
 }
 #recent-posts > .recent-post-item {
@@ -104,11 +100,25 @@
   border-top: 1px solid var(--halo-rule);
   border-bottom: 1px solid var(--halo-rule);
 }
-#aside-content .card-info .card-info-data-item a .headline {
+#aside-content .card-info .card-info-data-item a,
+#sidebar-menus .data-item-link a {
+  display: block;
+  border-radius: var(--halo-small-radius);
+  transition: background-color var(--halo-fast);
+}
+#aside-content .card-info .card-info-data-item a:is(:hover, :focus-visible),
+#sidebar-menus .data-item-link a:is(:hover, :focus-visible) {
+  background: var(--halo-hover);
+}
+#aside-content .card-info .card-info-data .card-info-data-item a .headline,
+#sidebar #sidebar-menus .site-data .data-item .data-item-link .headline {
   font-size: 12px;
   color: var(--halo-muted);
 }
-#aside-content .card-info .card-info-data-item a .length-num {
+#aside-content .card-info .card-info-data .card-info-data-item a .length-num,
+#sidebar #sidebar-menus .site-data .data-item .data-item-link .length-num {
+  margin: 0;
+  line-height: 1.4;
   font-size: 20px;
   font-weight: 600;
   color: var(--halo-text);
@@ -123,8 +133,11 @@
     filter var(--halo-fast),
     transform var(--halo-fast);
 }
-#aside-content .card-info #card-info-btn:hover {
-  filter: brightness(0.93);
+#aside-content .card-info #card-info-btn::before {
+  content: none;
+}
+#aside-content .card-info #card-info-btn:is(:hover, :focus-visible) {
+  filter: brightness(0.92);
 }
 #aside-content .card-tag-cloud {
   display: flex;
@@ -148,7 +161,8 @@
     color var(--halo-fast),
     border-color var(--halo-fast);
 }
-#aside-content .card-tag-cloud a:hover {
+#aside-content .card-tag-cloud a:is(:hover, :focus-visible) {
+  transform: none;
   background: var(--halo-hover);
   color: var(--halo-link) !important;
   border-color: var(--halo-accent);
@@ -161,6 +175,7 @@
 
 #aside-content .card-info .card-info-avatar .avatar-img {
   object-fit: cover;
+  transform: none;
 }
 
 /* Archive and category rows keep geometry identical in every state. */

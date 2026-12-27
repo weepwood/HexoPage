@@ -5,7 +5,6 @@
   --halo-nav-ink: var(--halo-text);
   --halo-nav-hover: var(--halo-hover);
   --halo-nav-active: var(--halo-link);
-  --halo-nav-edge: transparent;
   --halo-nav-shadow: none;
   position: absolute;
   top: 0;
@@ -108,8 +107,7 @@
   content: none !important;
   display: none !important;
 }
-#page-header #nav .site-page:hover,
-#page-header #nav .site-page[aria-current='page'],
+#page-header #nav .site-page:not(.child):is(:hover, [aria-current='page']),
 #page-header #nav .halo-menu-open > a.site-page {
   background: var(--halo-nav-hover);
   color: var(--halo-nav-active);
@@ -121,7 +119,6 @@
   color: var(--halo-nav-active);
 }
 #nav #search-button {
-  border-left: 1px solid var(--halo-nav-edge);
   padding-left: 4px;
 }
 #nav #search-button .site-page {
@@ -131,37 +128,48 @@
   outline: 2px solid var(--halo-focus);
   outline-offset: 2px;
 }
+/* Anchor the panel to its trigger. Its transparent bridge only covers the gap. */
 #nav .menus_items .menus_item .menus_item_child {
-  margin-top: 5px;
-  padding: 5px;
-  min-width: 150px;
+  inset: 100% auto auto 50%;
+  transform: translateX(-50%);
+  margin: 6px 0 0;
+  padding: 6px;
+  min-width: 156px;
   border: 1px solid var(--halo-rule);
   border-radius: 12px;
   background: var(--halo-surface);
   box-shadow: var(--halo-shadow-raised);
   animation: none;
 }
-#nav .menus_items .menus_item .menus_item_child li {
-  display: block;
-  float: none;
-  width: 100%;
-  border-radius: var(--halo-small-radius);
+#nav .menus_items .menus_item .menus_item_child::before {
+  top: -7px;
+  height: 7px;
 }
 #nav .menus_items .menus_item .menus_item_child li:hover {
   background: transparent;
 }
-#nav .menus_items .menus_item .menus_item_child a {
+#nav #menus .menus_item_child a.child {
+  display: flex;
+  gap: 10px;
   width: 100%;
   justify-content: flex-start;
   color: var(--halo-text) !important;
-  border-radius: var(--halo-small-radius);
-  padding: 0 10px;
+  padding: 0 12px;
+  outline-offset: -2px;
 }
-#nav .menus_items .menus_item .menus_item_child a:hover {
+#nav #menus .menus_item_child a.child:is(:hover, :focus-visible, [aria-current]) {
   background: var(--halo-hover);
   color: var(--halo-link) !important;
 }
-#nav[data-halo-nav] .menus_item .menus_item_child {
+#nav .child[aria-current]::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+#nav[data-halo-nav] .menus_item:not(.halo-menu-open) .menus_item_child {
   display: none;
 }
 #nav[data-halo-nav] .menus_item.halo-menu-open .menus_item_child {
@@ -174,6 +182,68 @@
 }
 #nav[data-halo-nav] .menus_item.halo-menu-open .expand {
   transform: rotate(180deg) !important;
+}
+
+/* Leave part of the dismissible mask exposed even on narrow viewports. */
+#sidebar #sidebar-menus {
+  width: min(300px, 86vw);
+  right: 0;
+  transform: translateX(100%);
+  background: var(--halo-surface);
+  transition: transform var(--halo-normal) var(--halo-ease);
+  overscroll-behavior: contain;
+}
+#sidebar #sidebar-menus.open {
+  transform: none;
+}
+#sidebar #sidebar-menus hr {
+  border: 0;
+  border-top: 1px solid var(--halo-rule);
+  margin: 16px;
+}
+#sidebar-menus hr::before {
+  content: none;
+}
+#sidebar #sidebar-menus .menus_items .site-page {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  margin: 2px 0;
+  padding: 0 16px;
+  font-size: 15px;
+  color: var(--halo-text);
+  border-radius: var(--halo-small-radius);
+}
+#sidebar #sidebar-menus .menus_items .site-page:is(:hover, :focus-visible, [aria-current]) {
+  background: var(--halo-hover);
+  color: var(--halo-link);
+}
+#sidebar-menus .site-page[aria-current] {
+  font-weight: 600;
+}
+#sidebar #sidebar-menus .menus_items .site-page i:first-child {
+  width: 18px;
+  text-align: center;
+}
+#sidebar #sidebar-menus .menus_items .site-page span {
+  width: auto;
+  color: inherit;
+}
+#sidebar #sidebar-menus .menus_items .expand {
+  position: static;
+  margin-left: auto;
+  font-size: 11px;
+}
+#sidebar #sidebar-menus .menus_items .site-page.child {
+  font-size: 14px;
+  min-height: 40px;
+}
+#sidebar-menus .menus_item_child {
+  padding-left: 24px;
+}
+#sidebar #sidebar-menus .author-avatar img:hover {
+  transform: none;
 }
 
 /* No decorative background, outline or glass behind header text.

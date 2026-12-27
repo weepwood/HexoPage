@@ -73,8 +73,10 @@
   color: var(--halo-text);
   transition: color var(--halo-fast);
 }
-#page .category-list-link:hover {
+#page .category-list-link:is(:hover, :focus-visible) {
   color: var(--halo-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 #page .category-lists .category-list .category-list-count {
   color: var(--halo-muted);
@@ -101,11 +103,75 @@
     color var(--halo-fast),
     border-color var(--halo-fast);
 }
-#page .tag-cloud-list a:hover {
+#page .tag-cloud-list a:is(:hover, :focus-visible) {
   background: var(--halo-hover) !important;
   border-color: var(--halo-accent);
   color: var(--halo-link) !important;
   transform: none !important;
+}
+/* Preserve the original 3 / 2 / 1 column layout and make the full card a link. */
+#page #article-container .flink-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 0;
+}
+@media (max-width: 1024px) {
+  #page #article-container .flink-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  #page #article-container .flink-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#page .flink .flink-list > .flink-list-item {
+  width: 100% !important;
+  height: auto;
+  margin: 0;
+  text-align: left;
+  border-radius: 12px;
+}
+#page #article-container .flink-list-item::before {
+  content: none;
+}
+#page #article-container .flink-list-item a {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 14px;
+  border: 1px solid var(--halo-rule);
+  border-radius: inherit;
+  background: var(--halo-raised);
+  color: var(--halo-text);
+  outline-offset: -3px;
+  transition:
+    background-color var(--halo-fast),
+    color var(--halo-fast);
+}
+#page #article-container .flink-list-item a:is(:hover, :focus-visible) {
+  color: var(--halo-link);
+  background: var(--halo-hover);
+  text-decoration: none;
+}
+#page #article-container .flink-list-item img {
+  grid-row: span 2;
+  margin: 0;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  transform: none;
+}
+#page #article-container .flink-list-item span {
+  padding: 0;
+  height: auto;
+  line-height: 1.5;
+  font-size: 16px;
+}
+#page #article-container .flink-list-item .flink-item-desc {
+  font-size: 13px;
+  color: var(--halo-muted);
 }
 #article-container .tabs {
   border: 1px solid var(--halo-rule);

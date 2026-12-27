@@ -77,7 +77,8 @@
   min-width: 0;
   white-space: normal;
 }
-#aside-content #card-toc[data-halo-toc] .toc-link:hover {
+#aside-content #card-toc[data-halo-toc] .toc-link:is(:hover, :focus-visible) {
+  outline-offset: -2px;
   background: var(--halo-hover);
   color: var(--halo-link);
 }
@@ -91,7 +92,7 @@
   position: absolute;
   right: 3px;
   top: 4px;
-  width: 22px;
+  width: 24px;
   height: 24px;
   display: grid;
   place-items: center;
@@ -102,8 +103,9 @@
   border-radius: 5px;
   cursor: pointer;
 }
-#card-toc .halo-toc-branch:hover {
-  background: rgba(120, 140, 165, 0.15);
+#card-toc .halo-toc-branch:is(:hover, :focus-visible) {
+  background: var(--halo-hover);
+  color: var(--halo-link);
   opacity: 1;
 }
 #card-toc .halo-toc-branch svg {

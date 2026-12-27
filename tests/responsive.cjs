@@ -4,6 +4,88 @@ const { playwright, siteServer, prefix, setTheme } = require('./browser-helpers.
 const server = siteServer()
 const failures = []
 
+async function checkLinksMenu(page, expect) {
+  const trigger = page.locator('#nav [aria-controls="halo-nav-links"]')
+  if (!(await trigger.isVisible())) {
+    const toggle = page.locator('#toggle-menu a')
+    const group = page.locator('#sidebar-menus .menus_item:has(.expand)')
+    await toggle.click()
+    await group.locator(':scope > a span').click()
+    expect(await group.locator('.child').first().isVisible(), 'drawer label does not open links')
+    await group.locator('.expand').click()
+    expect(
+      !(await group.locator('.child').first().isVisible()),
+      'drawer arrow does not close links'
+    )
+    await group.locator(':scope > a').focus()
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('#sidebar-menus[inert]', { state: 'attached' })
+    expect(
+      await toggle.evaluate((el) => el === document.activeElement),
+      'drawer did not return focus'
+    )
+    return
+  }
+  const menu = page.locator('#halo-nav-links')
+  const first = menu.locator('a').first()
+  await trigger.focus()
+  await page.keyboard.press('ArrowDown')
+  expect(
+    await first.evaluate((el) => el === document.activeElement),
+    'first item did not receive focus'
+  )
+  await page.keyboard.press('ArrowDown')
+  expect(
+    await menu
+      .locator('a')
+      .nth(1)
+      .evaluate((el) => el === document.activeElement),
+    'second item did not receive focus'
+  )
+  await page.keyboard.press('Escape')
+  expect(
+    await trigger.evaluate((el) => el === document.activeElement),
+    'dropdown did not return focus'
+  )
+  for (const theme of ['light', 'dark']) {
+    await page.mouse.move(0, 0)
+    await setTheme(page, theme)
+    await trigger.hover()
+    await first.locator('span').hover({ timeout: 3000 })
+    await setTheme(page, theme)
+    const checks = await first.evaluate((a) => {
+      const style = getComputedStyle(a)
+      const panel = a.closest('ul')
+      const rect = panel.getBoundingClientRect()
+      const anchor = panel.previousElementSibling.getBoundingClientRect()
+      const label = a.querySelector('span')
+      const row = a.getBoundingClientRect()
+      const text = label.getBoundingClientRect()
+      const color = (token) => {
+        const el = document.createElement('span')
+        el.style.color = 'var(--halo-' + token + ')'
+        document.body.append(el)
+        const value = getComputedStyle(el).color
+        el.remove()
+        return value
+      }
+      return {
+        centered: Math.abs(anchor.left + anchor.right - rect.left - rect.right) < 2,
+        aligned: Math.abs(row.top + row.bottom - text.top - text.bottom) < 3,
+        theme:
+          style.backgroundColor === color('hover') &&
+          style.color === color('link') &&
+          getComputedStyle(label).color === style.color &&
+          getComputedStyle(a.querySelector('i')).color === style.color,
+      }
+    })
+    for (const [key, ok] of Object.entries(checks)) expect(ok, theme + ' dropdown ' + key)
+    await page.keyboard.press('Escape')
+    expect(!(await menu.isVisible()), 'Escape should dismiss while the pointer remains inside')
+  }
+  await setTheme(page, 'light')
+}
+
 async function check(page, base, engine, width, height) {
   const tag = engine + ' ' + width + '×' + height
   const expect = (ok, message) => {
@@ -36,6 +118,18 @@ async function check(page, base, engine, width, height) {
   })
   expect(archive.titleBelowNav, 'collection title intersects navigation')
   expect(archive.titleWidth >= 130 && archive.dates, 'archive title/date too narrow')
+  await checkLinksMenu(page, expect)
+  await goto('page/link/')
+  const friends = await page.locator('.flink-list-item').evaluateAll((items) =>
+    items.map((item) => {
+      const link = item.querySelector('a')
+      return [item.clientWidth - link.offsetWidth, item.clientHeight - link.offsetHeight]
+    })
+  )
+  expect(
+    friends.length > 0 && friends.every(([x, y]) => Math.abs(x) <= 1 && Math.abs(y) <= 1),
+    'friend link is smaller than its card'
+  )
   await goto('2021/04/24/Blog/文本样式测试/')
   const reading = await page.evaluate(() => {
     const style = getComputedStyle(document.querySelector('#article-container'))
