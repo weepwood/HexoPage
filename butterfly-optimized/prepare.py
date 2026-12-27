@@ -38,6 +38,9 @@ def prepare(work):
     s=s.replace('https://github.com/halo-blog/halo-blog-hexo/tree/main/source/',
                 'https://github.com/weepwood/HexoPage/edit/main/source/')
     # Keep original theme and cover layout; only refine style and expensive loading.
+    # Disable Stylus nib's legacy browser expansion only in this build copy.
+    # The theme declares the WebKit line-clamp properties explicitly.
+    s = re.sub(r'(?m)^css_prefix: true$', 'css_prefix: false', s)
     s=s.replace('    - <link rel="stylesheet" href="/css/main.css">','    - <link rel="stylesheet" href="/css/main.css">\n    - <link rel="stylesheet" href="/css/halo-refine.css">')
     # main.css already imports this stylesheet; avoid a duplicate network request.
     s=re.sub(r'(?m)^    - <link rel="stylesheet" href="/css/bilibiliBanner.css"[^\n]*\n','',s)
@@ -132,6 +135,11 @@ def finish(work,root):
     if languages.get('zh', {}).get('page_count') != len(meta):
         raise RuntimeError('Pagefind article count mismatch')
     if not (public/'pagefind/pagefind.js').is_file():raise RuntimeError('Pagefind bundle missing')
-    for name,limit in {'index.html':60000,'css/index.css':220000,'js/main.js':32000,'search-meta.json':50000}.items():
+    budgets = {
+        'index.html': 60000, 'js/main.js': 32000, 'search-meta.json': 50000,
+        'css/index.css': 135000, 'css/main.css': 50000, 'css/halo-refine.css': 38000,
+    }
+    for name,limit in budgets.items():
         if not 0<(public/name).stat().st_size<=limit:raise RuntimeError('asset exceeds budget: '+name)
-    print('BUTTERFLY METRICS',json.dumps({name:(public/name).stat().st_size for name in ['index.html','css/index.css','css/main.css','js/main.js','js/utils.js','search-meta.json','search-full.json']}),flush=True)
+    metrics = [*budgets, 'js/utils.js', 'search-full.json']
+    print('BUTTERFLY METRICS',json.dumps({name:(public/name).stat().st_size for name in metrics}),flush=True)

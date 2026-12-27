@@ -49,6 +49,8 @@ npm run test:browser
 npm run test:accessibility
 ```
 
+修改 [样式模块](butterfly-optimized/styles/) 后先执行 `npm run build`。可用 `npm run test:responsive` 单独检查归档、文章、分页卡片和搜索弹窗，覆盖 Chromium 与 WebKit 的五种窗口尺寸。这组测试已包含在 `npm run test:browser` 中。布局规则见 [DESIGN.md](DESIGN.md)。
+
 如需验证实际字体和 Giscus 服务，可以运行 `node tests/design.cjs public` 和 `node tests/giscus.cjs public`。测试不会登录或发评论。可用 `CHROMIUM_EXECUTABLE` 指定已有浏览器，用 `SCREENSHOT_DIR` 指定截图目录。
 
 ## 维护与发布

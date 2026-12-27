@@ -29,7 +29,14 @@
 - 评论采用唯一 Giscus 编辑器，关闭独立 reactions 区；无旧 Issues UI 或查询。保留错误提示和重试，不删除历史讨论。
 
 ## 样式职责与构建
-styles/order.json 是显式构建顺序：tokens、base、banner、navigation、cards、reading、toc、search、controls、comments、motion。prepare.py 验证清单与模块一致，合并为原 halo-refine.css，现有 clean-css 压缩；不增加独立 CSS 请求。原 Butterfly 和 source/css/butterfly.css 为历史兼容层，不直接大规模重写。改动放入归属模块；重复规则先合并，确有旧主题覆盖冲突才使用高特异性或必要的 important。样式改动必须检查浅深主题、桌面与移动宽度、hover 中间帧和键盘焦点。
+[`styles/order.json`](butterfly-optimized/styles/order.json) 指定 12 个模块的合并顺序。`prepare.py` 检查清单并合并为 `halo-refine.css`，由 clean-css 统一压缩。源码保留分行和注释。构建副本关闭 Stylus 的旧版浏览器前缀扩展，保留主题显式声明的 WebKit 多行截断属性。压缩后 `index.css`、`main.css`、`halo-refine.css` 的体积上限分别是 135000、50000、38000 字节。
+
+改动放入归属模块，保留原 Butterfly 和 `source/css/butterfly.css` 兼容层。优先合并重复规则，确有旧主题覆盖冲突才使用高特异性或必要的 `!important`。样式改动须检查浅深主题、桌面与移动宽度、hover 中间帧和键盘焦点。
+
+## 响应式布局
+- 桌面文章卡片最小高度 214px，允许长标题撑高。宽度不超过 768px 时，封面按 16∶9 展示，高度上限 230px。正文在同一断点切换字号和行高。
+- 归档、标签和分类详情在 600px 及以下使用正方形缩略图，日期保持一行，标题占用剩余空间。带春季横幅的内页为导航预留顶部空间。
+- 搜索弹窗高度随可见视口变化，输入框和关闭按钮保持可见，仅结果列表滚动。横屏高度不超过 500px 时缩小留白。
 
 ## 验收入口
 tests/style-states.cjs：透明导航、伪元素、归档圆角/内边距、分页配色、容器焦点、键盘焦点、头图遮罩。tests/design.cjs：双主题、字体、移动布局、封面 hover、reduced-motion、Giscus。tests/giscus.cjs：真实组件、模拟异常与主题同步。测试不发实际评论。
