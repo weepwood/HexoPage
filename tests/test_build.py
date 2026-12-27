@@ -126,6 +126,41 @@ class BuildTest(unittest.TestCase):
             self.assertTrue((saved / 'missing.svg').exists())
             self.assertEqual(pages.share_images(root, '/blog'), 0)
 
+    def test_vendor_sharing_preserves_images_and_requires_complete_equal_packages(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            version = root / 'versions/v2.8.1'
+            for site in (root, version):
+                for name, data in {'fontawesome/css/all.min.css': b'css',
+                                   'fontawesome/webfonts/icon.woff2': b'font',
+                                   'mathjax/tex-mml-chtml.js': b'js',
+                                   'mathjax/sre/en.json': b'locale',
+                                   'jquery/jquery.min.js': b'js'}.items():
+                    file = site / 'vendor' / name
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_bytes(data)
+                image = site / 'images/archive/icon.svg'
+                image.parent.mkdir(parents=True)
+                image.write_bytes(b'picture')
+            # Same script with different support files must stay local.
+            (version / 'vendor/mathjax/sre/en.json').write_bytes(b'different')
+            (version / 'vendor/jquery/extra.js').write_bytes(b'extra')
+            prefix = '/blog/versions/v2.8.1/'
+            css = 'vendor/fontawesome/css/all.min.css'
+            other = f'https://other.invalid{prefix}{css}'
+            keep = (f' {other} "{prefix}vendor/mathjax/tex-mml-chtml.js" '
+                    f'"{prefix}vendor/jquery/jquery.min.js" "{prefix}images/archive/icon.svg"')
+            page = version / 'index.html'
+            page.write_bytes(f'"{prefix}{css}?v=1"\r\n{keep}'.encode())
+            self.assertEqual(pages.share_vendor(root, '/blog'), 7)
+            self.assertEqual(page.read_bytes(), f'"/blog/{css}?v=1"\r\n{keep}'.encode())
+            self.assertFalse((version / css).exists())
+            self.assertTrue((version / 'vendor/mathjax/sre/en.json').exists())
+            self.assertTrue((version / 'vendor/jquery/extra.js').exists())
+            self.assertEqual((root / css).read_bytes(), b'css')
+            self.assertTrue((version / 'images/archive/icon.svg').exists())
+            self.assertEqual(pages.share_vendor(root, '/blog'), 0)
+
     def test_archived_svg_bytes_match_original_tag_even_with_windows_git(self):
         import subprocess
         import io

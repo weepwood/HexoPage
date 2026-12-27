@@ -5,6 +5,10 @@ on:
     paths: ['.github/workflows/pages.yml', '.github/pages/**']
   workflow_dispatch:
     inputs:
+      share_vendor:
+        type: boolean
+        description: 仅复用字节一致的整套第三方库，保留归档图片直链
+        default: false
       share_images:
         type: boolean
         description: 合并内容完全相同的归档图片，部分历史图片直链将不再可用
@@ -46,9 +50,13 @@ jobs:
       - name: 构建固定版本并验证关键产物
         env:
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
+          SHARE_VENDOR: ${{ (github.event_name == 'workflow_dispatch' && inputs.share_vendor) || (github.event_name == 'push' && vars.HEXOPAGE_SHARE_VENDOR == 'true') }}
           SHARE_IMAGES: ${{ (github.event_name == 'workflow_dispatch' && inputs.share_images) || (github.event_name == 'push' && vars.HEXOPAGE_SHARE_IMAGES == 'true') }}
         run: |
           flags=()
+          if [[ "$SHARE_VENDOR" == "true" ]]; then
+            flags+=(--share-vendor)
+          fi
           if [[ "$SHARE_IMAGES" == "true" ]]; then
             flags+=(--share-images)
           fi

@@ -77,18 +77,27 @@ def verify(root, manifest, prefix, published):
     # valid as long as the referenced file actually exists in this artifact.
     images = re.compile(re.escape(prefix.encode()) +
                         rb'((?:versions/[\w.-]+/)?images/archive/[\w-]+\.(?:png|webp|gif|svg|jpe?g))', re.I)
-    count = 0
+    libraries = re.compile(re.escape(prefix.encode()) +
+                           rb'((?:versions/[\w.-]+/)?vendor/(?:fontawesome|mathjax|animation|fancybox|jquery)/'
+                           rb'[\w.-]+(?:/[\w.-]+)*)')
+    count = vendor_count = 0
     for name in files:
         if not name.endswith(('.html', '.css', '.js', '.xml', '.json')):
             continue
-        for match in images.finditer((root / name).read_bytes()):
+        data = (root / name).read_bytes()
+        for match in images.finditer(data):
             target = match[1].decode('ascii')
             if not files.get(target):
                 raise ValueError(f'Missing archive image {target} in {name}')
             count += 1
+        for match in libraries.finditer(data):
+            target = match[1].decode('ascii')
+            if not files.get(target):
+                raise ValueError(f'Missing vendor file {target} in {name}')
+            vendor_count += 1
 
     return {'versions': len(versions), 'posts': total, 'references': count,
-            'files': len(files), 'bytes': sum(files.values())}
+            'vendor_references': vendor_count, 'files': len(files), 'bytes': sum(files.values())}
 
 
 if __name__ == '__main__':
@@ -103,4 +112,4 @@ if __name__ == '__main__':
     result = verify(args.output, manifest, prefix, published)
     print(json.dumps(result))
     if args.max_bytes and result['bytes'] > args.max_bytes:
-        raise SystemExit('Pages artifact exceeds the release budget. Review --share-images and its URL impact.')
+        raise SystemExit('Pages artifact exceeds the budget. Review --share-vendor and --share-images URL impact.')

@@ -278,7 +278,51 @@ def share_images(output, base_path):
     return total
 
 
-def build_pages(compact=False):
+def share_vendor(output, base_path):
+    """Share complete, identical libraries so relative fonts and MathJax imports follow them."""
+    def inventory(directory):
+        return {file.relative_to(directory): hashlib.sha256(file.read_bytes()).digest()
+                for file in directory.rglob('*') if file.is_file()}
+
+    libraries = ('fontawesome', 'mathjax', 'animation', 'fancybox', 'jquery')
+    main = {name: inventory(output / 'vendor' / name) for name in libraries}
+    total = 0
+    for version in (output / 'versions').iterdir():
+        vendor = version / 'vendor'
+        if not vendor.is_dir():
+            continue
+        equal = {name.encode() for name, files in main.items()
+                 if files and inventory(vendor / name) == files}
+        if not equal:
+            continue
+        old = f'{base_path}/versions/{version.name}/vendor/'.encode()
+        new = f'{base_path}/vendor/'.encode()
+        # Only local, quoted URL literals in the generated pages. Other
+        # origins, article prose and the original cache remain untouched.
+        pattern = re.compile(rb'''(["'])''' + re.escape(old) + rb'([\w-]+)/')
+        rewritten = set()
+
+        def replace(match):
+            if match[2] not in equal:
+                return match[0]
+            rewritten.add(match[2].decode())
+            return match[1] + new + match[2] + b'/'
+
+        for page in version.rglob('*.html'):
+            content = page.read_bytes()
+            if old in content:
+                updated = pattern.sub(replace, content)
+                if updated != content:
+                    page.write_bytes(updated)
+        for name in rewritten:
+            for relative in main[name]:
+                file = vendor / name / relative
+                total += file.stat().st_size
+                file.unlink()
+    return total
+
+
+def build_pages(compact=False, shared_vendor=False):
     verify_manifest(MANIFEST)
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -324,12 +368,14 @@ def build_pages(compact=False):
     (OUT / 'versions/index.html').write_text(f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>HALO 历史版本</title><h1>HALO 历史版本</h1><ul>{links}</ul><a href="../">返回首页</a></html>', encoding='utf-8')
     # Run after copying to/from the immutable cache. The full output and
     # the compact variant must be switchable without rebuilding any tag.
+    if shared_vendor:
+        print(f'Shared {share_vendor(OUT, BASE_PATH):,} bytes of identical libraries')
     if compact:
         print(f'Shared {share_images(OUT, BASE_PATH):,} bytes of archived images')
     size = sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file())
     print(f'Pages output: {size:,} bytes')
     if size > 950_000_000:
-        print('::warning::Pages output is near the 1 GB site limit. Review --share-images before publishing.')
+        print('::warning::Pages output is near the 1 GB site limit. Review --share-vendor and --share-images.')
 
 
 PREVIEW = REPO / 'public'
@@ -437,8 +483,12 @@ if __name__ == '__main__':
     mode.add_argument('--check-modern', action='store_true', help='test the separate minimal theme in a temporary folder')
     mode.add_argument('--share-images', action='store_true',
                       help='deduplicate identical version images; changes historical raw image URLs')
+    parser.add_argument('--share-vendor', action='store_true',
+                        help='share identical libraries in Pages output; preserves all archive image URLs')
     parser.add_argument('--port', type=int, default=4000)
     args = parser.parse_args()
+    if args.share_vendor and (args.preview or args.serve or args.clean_preview or args.compare or args.check_modern):
+        parser.error('--share-vendor only applies to a full Pages build')
     if args.preview:
         preview()
     elif args.serve:
@@ -451,4 +501,4 @@ if __name__ == '__main__':
         with tempfile.TemporaryDirectory(prefix='halo-modern-test-') as folder:
             build_modern(REPO, [''], 'preview', None, Path(folder))
     else:
-        build_pages(compact=args.share_images)
+        build_pages(compact=args.share_images, shared_vendor=args.share_vendor)

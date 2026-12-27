@@ -60,6 +60,14 @@ class PagesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'image'):
             self.check()
 
+    def test_missing_vendor_resource_after_sharing_fails(self):
+        resource = 'vendor/fontawesome/css/all.min.css'
+        self.write(self.history, 'index.html', f'<link href="/blog/{resource}">')
+        with self.assertRaisesRegex(ValueError, 'vendor'):
+            self.check()
+        self.write(self.root, resource, 'css')
+        self.assertEqual(self.check()['vendor_references'], 1)
+
     def test_wrong_cached_commit_fails(self):
         self.write(self.history, 'version.json', json.dumps({
             'version': self.version, 'commit': 'd' * 40, 'posts': 1
