@@ -194,6 +194,7 @@ class BuildTest(unittest.TestCase):
             historical = pages.site_config('/HexoPage/', 'https://example.org/HexoPage', work, False)
             self.assertNotIn('updated_option', historical)
             self.assertNotIn('tag_map', historical)
+            self.assertNotIn('category_map', historical)
             self.assertEqual(historical['deploy'], {'type': ''})
 
     def test_preview_handles_case_insensitive_tag_routes_and_stable_dates(self):
@@ -202,6 +203,7 @@ class BuildTest(unittest.TestCase):
             (work / '_config.yml').touch()
             config = pages.site_config('/p/', 'https://example.org/p', work, True)
             self.assertEqual(config['updated_option'], 'date')
+            self.assertNotEqual(config['category_map']['C & C++'], 'C-C')
             self.assertEqual(config['root'], '/p/')
             if (work / '_CONFIG.YML').exists():
                 self.assertNotEqual(config['tag_map']['Html'].lower(), 'html')

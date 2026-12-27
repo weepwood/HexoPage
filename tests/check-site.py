@@ -11,6 +11,7 @@ class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links = []
+        self.category_links = []
         self.canonical = []
         self.images = []
         self.comments = []
@@ -35,6 +36,8 @@ class Links(HTMLParser):
                 self.panels.add(key)
         if tag == 'a':
             href = attrs.get('href') or ''
+            if 'category-list-link' in classes:
+                self.category_links.append(href)
             if href.startswith('#') and len(href) > 1:
                 self.fragments.add(unquote(href[1:]))
         if tag == 'button' and 'data-href' in attrs:
@@ -116,6 +119,9 @@ def check(public, base):
                     'Invalid canonical ' + name)
         if name in ('index.html', 'archives/index.html'):
             require(data.count('fetchpriority="high"') == 1, 'Missing primary image priority ' + name)
+        if name == 'page/categories/index.html':
+            require(links.category_links and len(links.category_links) == len(set(links.category_links)),
+                    'Missing or duplicate category destinations')
         if name == '404.html':
             require('noindex' in data and prefix in links.links and prefix + 'archives/' in links.links,
                     'Missing noindex or recovery navigation in 404.html')

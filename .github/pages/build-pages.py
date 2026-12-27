@@ -148,6 +148,8 @@ def site_config(root, url, work, current):
     settings = {'url': url, 'root': root, 'deploy': {'type': ''}, 'timezone': 'Asia/Shanghai'}
     if current:
         settings.update(updated_option='date', syntax_highlighter='highlight.js')
+        # Hexo otherwise collapses both C & C++ and C\C++ to categories/C-C/.
+        settings['category_map'] = {'C & C++': 'C-and-CPP'}
         if (work / '_CONFIG.YML').exists():
             # Windows/macOS can otherwise overwrite tags/HTML/ with tags/Html/.
             settings['tag_map'] = {'Html': 'Html-blog'}
