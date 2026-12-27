@@ -85,9 +85,11 @@ function postTabs (args, content) {
                'error_404:\n  enable: true\n  subtitle: 没有找到这个页面\n  background: /img/404.jpg\n', s)
     p.write_text(s)
     error = theme / 'layout/404.pug'
+    # Only the standalone error page needs these rules. Keep them out of the shared CSS.
+    shutil.copy2(opt / 'styles/standalone/404.css', error.with_suffix('.css'))
     source = error.read_text(encoding='utf-8')
     source = source.replace('    include includes/head.pug',
-                            '    include includes/head.pug\n    meta(name="robots" content="noindex,follow")')
+                            '    include includes/head.pug\n    style\n      include 404.css\n    meta(name="robots" content="noindex,follow")')
     source = source.replace('    #error-wrap', '    main#error-wrap')
     source = source[:source.index('          a.button--animated')] + """          nav(aria-label="查找页面")
             a(href=config.root) 返回首页

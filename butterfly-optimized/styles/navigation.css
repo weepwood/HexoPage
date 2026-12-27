@@ -335,9 +335,26 @@
   text-shadow: var(--banner-shadow);
   line-height: 1.4;
 }
-#page-header:has(#springBanner) .post-edit-link {
+#page-header:has(#springBanner) #post-info .post-title:has(.post-edit-link) {
+  padding-inline: 1em;
+  overflow: visible;
+}
+#post-info .post-title .post-edit-link {
+  position: absolute;
+  right: 0.2em;
+  bottom: 0;
+  padding: 0;
+  font-size: 0.65em;
+  line-height: 2.15;
   color: inherit;
   text-shadow: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--halo-fast);
+}
+#post-info .post-title:hover .post-edit-link,
+#post-info .post-edit-link:focus-visible {
+  opacity: 1;
   pointer-events: auto;
 }
 #page-header:not(:has(#springBanner)):not(.not-top-img)

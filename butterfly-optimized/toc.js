@@ -111,6 +111,7 @@
     }
     function jump(entry, updateHash = true, instant = false) {
       cancel()
+      entry.heading.dispatchEvent(new Event('halo:reveal', { bubbles: true }))
       select(entry, true)
       if (updateHash && location.hash !== entry.link.hash) history.pushState(null, '', entry.link.hash)
       const start = scrollY
@@ -175,6 +176,7 @@
     window.addEventListener('scroll', schedule, {passive:true})
     window.addEventListener('resize', invalidate, {passive:true})
     article.addEventListener('load', invalidate, true)
+    article.addEventListener('halo:fold', () => { cancel(); invalidate() })
     document.fonts?.ready.then(invalidate)
     if ('ResizeObserver' in window) new ResizeObserver(invalidate).observe(article)
     function hashJump() {

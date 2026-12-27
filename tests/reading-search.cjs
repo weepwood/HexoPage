@@ -11,6 +11,69 @@ const root = process.argv[3] || prefix
 const server = siteServer(process.argv[2], root)
 const article = '2021/04/24/Blog/文本样式测试/'
 
+async function checkSections(page, mobile) {
+  const title = page.locator('.post-title')
+  const edit = title.locator('.post-edit-link')
+  const opacity = async () => edit.evaluate((link) => getComputedStyle(link).opacity)
+  assert.equal(await opacity(), '0')
+  const before = await title.boundingBox()
+  assert.ok(
+    await title.evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el.firstChild)
+      const text = range.getBoundingClientRect()
+      const pencil = el.querySelector('.post-edit-link').getBoundingClientRect()
+      return text.right < pencil.left && Math.abs(text.left + text.right - innerWidth) < 3
+    }),
+    'Edit link has its own space next to the centered title'
+  )
+  if (!mobile) {
+    await title.hover()
+    await page.waitForFunction(
+      () => getComputedStyle(document.querySelector('.post-edit-link')).opacity === '1'
+    )
+    await edit.hover()
+    assert.deepEqual(await title.boundingBox(), before)
+    await page.mouse.move(0, 0)
+    await page.waitForFunction(
+      () => getComputedStyle(document.querySelector('.post-edit-link')).opacity === '0'
+    )
+  }
+  const parent = page.locator('#分栏 .halo-fold')
+  const child = page.locator('#预设选择第一个-默认 .halo-fold')
+  const tabs = page.locator('#预设选择第一个-默认 + .tabs')
+  for (const button of [parent, child]) {
+    const delta = await button.evaluate((el) => {
+      const h = el.parentElement
+      const rect = el.getBoundingClientRect()
+      return (
+        rect.top +
+        rect.height / 2 -
+        h.getBoundingClientRect().top -
+        parseFloat(getComputedStyle(h).lineHeight) / 2
+      )
+    })
+    assert.ok(Math.abs(delta) < 1, 'Section button is centered on the first line')
+  }
+  await child.click()
+  assert.equal(await tabs.isVisible(), false)
+  assert.ok(await page.locator('#预设指定选择').isVisible())
+  await parent.click()
+  assert.equal(await child.isVisible(), false)
+  assert.ok(await page.locator('#行内文本样式').isVisible())
+  await parent.press('Enter')
+  assert.ok(await child.isVisible())
+  assert.equal(await tabs.isVisible(), false)
+  await parent.press('Space')
+  assert.equal(await child.isVisible(), false)
+  await page.evaluate(() => {
+    location.hash = '预设选择第一个-默认'
+  })
+  await tabs.waitFor({ state: 'visible' })
+  assert.equal(await parent.getAttribute('aria-expanded'), 'true')
+  assert.equal(await child.getAttribute('aria-expanded'), 'true')
+}
+
 async function exercise(browser, base, fallback) {
   const context = await browser.newContext(
     fallback
@@ -43,7 +106,10 @@ async function exercise(browser, base, fallback) {
     const input = page.locator('#local-search-input input')
     await input.fill('Docker')
     await input.fill('文本样式测试')
-    await page.locator('.halo-search-status').filter({ hasText: '全文结果' }).waitFor({ timeout: 12000 })
+    await page
+      .locator('.halo-search-status')
+      .filter({ hasText: '全文结果' })
+      .waitFor({ timeout: 12000 })
     const titles = page.locator('#local-search-results a.search-result-title')
     const result = titles.filter({ hasText: '文本样式测试' }).first()
     await result.waitFor({ timeout: 4000 })
@@ -85,6 +151,7 @@ async function exercise(browser, base, fallback) {
 
     await page.goto(href.href, { waitUntil: 'load' })
     await page.locator('#card-toc[data-halo-toc]').waitFor({ state: 'attached' })
+    await checkSections(page, fallback)
     assert.equal(
       await page.locator('#halo-comments').getAttribute('data-key'),
       'halo-comment-db72e7441aaa8020410e'
@@ -113,9 +180,14 @@ async function exercise(browser, base, fallback) {
       )
       assert.ok((await current.textContent()).includes(id))
       if (fallback)
-        assert.equal(await page.locator('#mobile-toc-button').getAttribute('aria-expanded'), 'false')
+        assert.equal(
+          await page.locator('#mobile-toc-button').getAttribute('aria-expanded'),
+          'false'
+        )
     }
+    await page.locator('#折叠框 .halo-fold').click()
     await navigate('折叠框')
+    assert.equal(await page.locator('#折叠框 .halo-fold').getAttribute('aria-expanded'), 'true')
     await navigate('复选列表')
     await page.goBack()
     await page.waitForFunction(() => decodeURIComponent(location.hash) === '#折叠框')

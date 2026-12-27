@@ -1,8 +1,43 @@
 #post-info .post-title {
+  pointer-events: auto;
   font-size: clamp(26px, 3vw, 42px);
   font-weight: 650;
   line-height: 1.35;
   letter-spacing: -0.025em;
+}
+/* Center on the first line, excluding the rule and padding below h2. */
+#post #article-container > :is(h1, h2, h3, h4, h5, h6) {
+  padding-left: 28px;
+  transition: none;
+}
+#post #article-container > :is(h1, h2, h3, h4, h5, h6)::before {
+  content: none;
+}
+.halo-fold {
+  position: absolute;
+  left: -4px;
+  top: 0;
+  width: 28px;
+  height: 1lh;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: inherit;
+  color: var(--halo-fold);
+  cursor: pointer;
+}
+.halo-fold i {
+  font-size: 0.67em;
+  transition: transform var(--halo-fast);
+}
+.halo-fold[aria-expanded='true'] i {
+  transform: rotate(90deg);
+}
+.halo-fold:is(:hover, :focus-visible) {
+  color: var(--halo-link);
+}
+.halo-folded {
+  display: none !important;
 }
 #article-container {
   --hl-color: var(--halo-code-text);
