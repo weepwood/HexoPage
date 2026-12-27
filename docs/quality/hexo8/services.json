@@ -1,0 +1,89 @@
+{
+  "initialGiscusAttempt": "iframe.giscus-frame unavailable after 20000 ms",
+  "retryDesign": [
+    {
+      "label": "desktop",
+      "stats": [
+        {
+          "width": 1440,
+          "scroll": 1440,
+          "cards": 10,
+          "font": "Inter, \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "title": "rgb(34, 45, 61)",
+          "surface": "rgb(255, 255, 255)",
+          "tags": "6px"
+        },
+        {
+          "width": 1440,
+          "scroll": 1440,
+          "cards": 10,
+          "font": "Inter, \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "title": "rgb(229, 234, 242)",
+          "surface": "rgb(25, 31, 41)",
+          "tags": "6px"
+        }
+      ],
+      "fontResponses": 34,
+      "giscus": {
+        "frame": 1,
+        "status": "正在加载站内评论…",
+        "statusHidden": true,
+        "iframeText": "0 条评论\n输入预览\n使用 GitHub 登录"
+      },
+      "errors": [],
+      "failed": []
+    },
+    {
+      "label": "mobile",
+      "stats": [
+        {
+          "width": 412,
+          "scroll": 412,
+          "cards": 10,
+          "font": "Inter, \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "title": "rgb(34, 45, 61)",
+          "surface": "rgb(255, 255, 255)",
+          "tags": "6px"
+        },
+        {
+          "width": 412,
+          "scroll": 412,
+          "cards": 10,
+          "font": "Inter, \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "title": "rgb(229, 234, 242)",
+          "surface": "rgb(25, 31, 41)",
+          "tags": "6px"
+        }
+      ],
+      "fontResponses": 34,
+      "giscus": {
+        "frame": 1,
+        "status": "正在加载站内评论…",
+        "statusHidden": true,
+        "iframeText": "0 条评论\n输入预览\n使用 GitHub 登录"
+      },
+      "errors": [],
+      "failed": []
+    }
+  ],
+  "retryGiscus": [
+    {
+      "mode": "live",
+      "status": "正在加载站内评论…",
+      "requests": 19,
+      "errors": []
+    },
+    {
+      "mode": "ready",
+      "status": "正在加载站内评论…",
+      "requests": 3,
+      "errors": []
+    },
+    {
+      "mode": "blocked",
+      "status": "评论服务暂时无法连接，请重试。",
+      "requests": 1,
+      "errors": []
+    }
+  ]
+}

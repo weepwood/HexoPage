@@ -1,0 +1,924 @@
+{
+  "manifestDefault": [
+    {
+      "engine": "chromium",
+      "folder": "/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.1.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": null,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.2.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.3.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.4.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.5.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.5.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.6.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.7.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.8.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.8.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.1.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": null,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.2.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.3.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.4.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.5.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.5.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.6.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.7.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.8.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.8.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    }
+  ],
+  "projectedVendor": [
+    {
+      "engine": "chromium",
+      "folder": "/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.1.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": null,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.2.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.3.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.4.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.5.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.5.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.6.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.7.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.8.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.8.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v0.0.0-preview/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.1.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": null,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.2.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.3.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.4.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.5.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.5.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.6.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.7.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.8.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.8.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v0.0.0-preview/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    }
+  ],
+  "projectedBoth": [
+    {
+      "engine": "chromium",
+      "folder": "/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.1.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": null,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.2.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.3.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.4.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.5.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.5.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.6.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.7.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.8.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.8.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v0.0.0-preview/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.1.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": null,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.2.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.3.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.4.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.5.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.5.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.6.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.7.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.8.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.8.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v0.0.0-preview/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    }
+  ],
+  "manifestVendor": [
+    {
+      "engine": "chromium",
+      "folder": "/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.1.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": null,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.2.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.3.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.4.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.5.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.5.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.6.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.7.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.8.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.8.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.1.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": null,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.2.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.3.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.4.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.5.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.5.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.6.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.7.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.8.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.8.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    }
+  ],
+  "manifestBoth": [
+    {
+      "engine": "chromium",
+      "folder": "/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.1.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": null,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.2.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.3.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.4.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.5.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.5.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.6.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.7.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.8.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "chromium",
+      "folder": "versions/v2.8.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.1.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": null,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.2.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.3.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.4.0/",
+      "font": "loaded",
+      "formulas": null,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.5.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.5.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.6.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.7.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.8.0/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    },
+    {
+      "engine": "webkit",
+      "folder": "versions/v2.8.1/",
+      "font": "loaded",
+      "formulas": 4,
+      "image": 1080,
+      "failures": []
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-27",
+  "npm": "11.19.1",
+  "registryHexo": {
+    "version": "8.1.2",
+    "engines": {
+      "node": ">=20.19.0"
+    }
+  },
+  "beforeAuditMetadata": {
+    "legacy": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 9,
+        "moderate": 21,
+        "high": 46,
+        "critical": 11,
+        "total": 87
+      },
+      "dependencies": {
+        "prod": 801,
+        "dev": 146,
+        "optional": 8,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 954
+      }
+    },
+    "engine-next": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 11,
+        "critical": 1,
+        "total": 12
+      },
+      "dependencies": {
+        "prod": 221,
+        "dev": 0,
+        "optional": 1,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 221
+      }
+    },
+    "modern": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 11,
+        "critical": 1,
+        "total": 12
+      },
+      "dependencies": {
+        "prod": 155,
+        "dev": 0,
+        "optional": 1,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 155
+      }
+    },
+    "butterfly-optimized": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 19,
+        "dev": 2,
+        "optional": 7,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 27
+      }
+    }
+  },
+  "currentAudits": {
+    "engine-next": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {},
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 198,
+          "dev": 0,
+          "optional": 1,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 198
+        }
+      }
+    },
+    "modern": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {},
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 137,
+          "dev": 0,
+          "optional": 1,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 137
+        }
+      }
+    },
+    "butterfly-optimized": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {},
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 19,
+          "dev": 4,
+          "optional": 7,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 29
+        }
+      }
+    }
+  },
+  "directNewerMajors": {
+    "butterfly-optimized/@fortawesome/fontawesome-free": {
+      "locked": "5.15.4",
+      "latest": "7.3.1"
+    },
+    "butterfly-optimized/font-awesome-animation": {
+      "locked": "0.3.0",
+      "latest": "1.1.1"
+    },
+    "butterfly-optimized/jquery": {
+      "locked": "3.8.0",
+      "latest": "4.1.0"
+    },
+    "butterfly-optimized/mathjax": {
+      "locked": "3.2.2",
+      "latest": "4.1.3"
+    }
+  }
+}

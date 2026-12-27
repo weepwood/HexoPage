@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-27",
+  "platform": "Windows, Node 24.22.1, Python 3.14.10",
+  "sizeUnit": "bytes, sum of uncompressed file lengths, excluding cache",
+  "hashMethod": "For each file in sorted path order append relative POSIX path encoded as UTF-8, NUL and binary SHA-256 of contents; SHA-256 of this stream.",
+  "manifest": {
+    "mainVersion": "v2.8.1",
+    "full": {
+      "versions": 12,
+      "files": 11802,
+      "size": 975739677,
+      "sha256": "ff77e9f66bb6cbc030a75e04de3def5067961a51489bf1b9376317120a5d079b",
+      "references": 76437,
+      "distinct_urls": 4240,
+      "broken": []
+    },
+    "images": {
+      "versions": 12,
+      "files": 8013,
+      "size": 575724977,
+      "sha256": "18bd98f5f1bedb2e9f057a28d9b84a72039259cfe65d84c0ace8d0bb6bd6531f",
+      "references": 76437,
+      "distinct_urls": 451,
+      "broken": []
+    },
+    "restored": {
+      "versions": 12,
+      "files": 11802,
+      "size": 975739677,
+      "sha256": "ff77e9f66bb6cbc030a75e04de3def5067961a51489bf1b9376317120a5d079b",
+      "references": 76437,
+      "distinct_urls": 4240,
+      "broken": []
+    },
+    "vendor": {
+      "versions": 12,
+      "posts": 1781,
+      "references": 76437,
+      "vendor_references": 21177,
+      "files": 11111,
+      "bytes": 907257175
+    },
+    "cliRoundTrip": {
+      "vendor": {
+        "versions": 12,
+        "posts": 1781,
+        "references": 76437,
+        "vendor_references": 21177,
+        "files": 11111,
+        "bytes": 907257175
+      },
+      "cacheBefore": "43020eade3a2e525b535de428115369555f609fead6dbc28c5095c57cdc09ceb",
+      "full": {
+        "versions": 12,
+        "posts": 1781,
+        "references": 76437,
+        "vendor_references": 21177,
+        "files": 11802,
+        "bytes": 975737012,
+        "sha256": "781185157eb2a7428a27fdc703f91125bc9261994c632d98f575753f49d8c563"
+      },
+      "both": {
+        "versions": 12,
+        "posts": 1781,
+        "references": 76437,
+        "vendor_references": 21177,
+        "files": 7322,
+        "bytes": 507242475
+      },
+      "images": {
+        "versions": 12,
+        "posts": 1781,
+        "references": 76437,
+        "vendor_references": 21177,
+        "files": 8013,
+        "bytes": 575722312
+      },
+      "restored": {
+        "versions": 12,
+        "posts": 1781,
+        "references": 76437,
+        "vendor_references": 21177,
+        "files": 11802,
+        "bytes": 975737012,
+        "sha256": "781185157eb2a7428a27fdc703f91125bc9261994c632d98f575753f49d8c563"
+      },
+      "cacheAfter": "43020eade3a2e525b535de428115369555f609fead6dbc28c5095c57cdc09ceb"
+    }
+  },
+  "projected": {
+    "simulationTagOnly": "v0.0.0-preview",
+    "full": {
+      "versions": 13,
+      "files": 12946,
+      "size": 1072291145,
+      "sha256": "a233df2a669b5113540da2e94d3d7d7bc8bcc98de139add49ee41a80ed5055c7",
+      "references": 85526,
+      "distinct_urls": 4672,
+      "broken": []
+    },
+    "vendor": {
+      "versions": 13,
+      "posts": 1918,
+      "references": 85526,
+      "vendor_references": 23134,
+      "files": 12171,
+      "bytes": 994950399,
+      "previous_image_paths": 4280,
+      "lost_or_changed_images": []
+    },
+    "images": {
+      "versions": 13,
+      "posts": 1918,
+      "references": 85526,
+      "files": 8732,
+      "bytes": 626386769
+    },
+    "both": {
+      "versions": 13,
+      "posts": 1918,
+      "references": 85526,
+      "vendor_references": 23134,
+      "files": 7957,
+      "bytes": 549045747
+    },
+    "imagesTrialBaseline": {
+      "versions": 13,
+      "files": 12946,
+      "size": 1072291421,
+      "sha256": "b642549709d9faa0dbc1aee8abf5b1d260d9a62fe1804c720c2ae1498b6d5692",
+      "references": 85526,
+      "distinct_urls": 4672,
+      "broken": []
+    }
+  }
+}
