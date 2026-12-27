@@ -8,6 +8,9 @@
   --halo-muted: #607084;
   --halo-faint: #778699;
   --halo-link: #315da3;
+  --halo-banner-ink: #172437;
+  --halo-banner-active: #153d72;
+  --halo-banner-edge: rgba(255, 255, 255, 0.95);
   --halo-accent: #4269ae;
   --halo-accent-ink: #fff;
   --halo-rule: #e1e6ee;
@@ -41,6 +44,9 @@
   --halo-muted: #a6b3c5;
   --halo-faint: #93a1b4;
   --halo-link: #9cc6fa;
+  --halo-banner-ink: #fff;
+  --halo-banner-active: #e5f1ff;
+  --halo-banner-edge: rgba(8, 17, 28, 0.85);
   --halo-accent: #97baf0;
   --halo-accent-ink: #14243c;
   --halo-rule: #303946;

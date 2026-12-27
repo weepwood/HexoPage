@@ -5,7 +5,6 @@
   --halo-nav-ink: var(--halo-text);
   --halo-nav-hover: var(--halo-hover);
   --halo-nav-active: var(--halo-link);
-  --halo-nav-shadow: none;
   position: absolute;
   top: 0;
   left: 0;
@@ -246,19 +245,17 @@
   transform: none;
 }
 
-/* No decorative background, outline or glass behind header text.
-   Light artwork uses a dark foreground with a subtle light glyph halo. */
-#page-header:not(.not-top-img):not(.nav-fixed) #nav {
-  --halo-nav-ink: #172437;
-  --halo-nav-hover: transparent;
-  --halo-nav-active: #244d89;
-  --halo-nav-shadow: 0 0 2px rgba(255, 255, 255, 0.95), 0 1px 4px rgba(255, 255, 255, 0.8);
+/* Keep the edge close to the glyphs as the illustration moves behind them. */
+#page-header:not(.not-top-img) {
+  --banner-shadow:
+    0 1px 1px var(--halo-banner-edge), 0 -1px 1px var(--halo-banner-edge),
+    1px 0 1px var(--halo-banner-edge), -1px 0 1px var(--halo-banner-edge),
+    0 0 4px var(--halo-banner-edge);
 }
-[data-theme='dark'] #page-header:not(.not-top-img):not(.nav-fixed) #nav {
-  --halo-nav-ink: #fff;
+#page-header:not(.not-top-img):not(.nav-fixed) #nav {
+  --halo-nav-ink: var(--halo-banner-ink);
   --halo-nav-hover: transparent;
-  --halo-nav-active: #e5f1ff;
-  --halo-nav-shadow: 0 1px 2px rgba(8, 17, 28, 0.95), 0 0 5px rgba(8, 17, 28, 0.75);
+  --halo-nav-active: var(--halo-banner-active);
 }
 #page-header:not(.not-top-img):not(.nav-fixed) #nav :is(#blog_name, #menus) {
   background: none;
@@ -268,9 +265,15 @@
   box-shadow: none;
   backdrop-filter: none;
 }
-#page-header:not(.not-top-img):not(.nav-fixed) #nav :is(#site-name, .site-page:not(.child)) {
+#page-header:not(.not-top-img):not(.nav-fixed) #nav #site-name {
+  letter-spacing: -0.02em;
   color: var(--halo-nav-ink);
-  text-shadow: var(--halo-nav-shadow);
+  text-shadow: var(--banner-shadow);
+}
+#page-header:not(.not-top-img):not(.nav-fixed) #nav .site-page:not(.child) {
+  font-weight: 600;
+  color: var(--halo-nav-ink);
+  text-shadow: var(--banner-shadow);
   background: transparent;
 }
 #page-header:not(.not-top-img):not(.nav-fixed)
@@ -281,7 +284,7 @@
   background: transparent;
   text-decoration: underline;
   text-underline-offset: 6px;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 2px;
 }
 /* Scroll-up navigation uses the current page surface, never pure black. */
 #page-header.nav-fixed #nav {
@@ -328,17 +331,9 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  color: #172437;
-  text-shadow:
-    0 0 3px rgba(255, 255, 255, 0.95),
-    0 1px 6px rgba(255, 255, 255, 0.7);
+  color: var(--halo-banner-ink);
+  text-shadow: var(--banner-shadow);
   line-height: 1.4;
-}
-[data-theme='dark'] #page-header:has(#springBanner) :is(#site-title, .post-title) {
-  color: #fff;
-  text-shadow:
-    0 1px 3px rgba(8, 17, 28, 0.95),
-    0 0 7px rgba(8, 17, 28, 0.65);
 }
 #page-header:has(#springBanner) .post-edit-link {
   color: inherit;

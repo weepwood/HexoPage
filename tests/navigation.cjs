@@ -21,11 +21,13 @@ const server = siteServer()
         errors = []
       p.on('pageerror', (e) => errors.push(e.message))
       await p.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()))
-      for (const [route, hasImage] of [
-        ['', false],
-        ['archives/', true],
-        ['2021/04/24/Blog/文本样式测试/', true],
+      for (const [route, name] of [
+        ['', 'home'],
+        ['page/tags/', 'tags'],
+        ['archives/', 'archives'],
+        ['2021/04/24/Blog/文本样式测试/', 'post'],
       ]) {
+        const hasImage = name !== 'home'
         await p.goto(base + route, { waitUntil: 'load' })
         await p.waitForSelector('#nav[data-halo-nav]')
         await p.waitForTimeout(300)
@@ -43,6 +45,9 @@ const server = siteServer()
               image: getComputedStyle(nav).backgroundImage,
               brand: getComputedStyle(brand).display,
               ink: getComputedStyle(link).color,
+              weight: getComputedStyle(link).fontWeight,
+              shadow: getComputedStyle(link).textShadow,
+              logoShadow: getComputedStyle(nav.querySelector('#site-name')).textShadow,
               glass: getComputedStyle(menus).backgroundColor,
               menuWidth: menus.getBoundingClientRect().width,
               hide: nav.classList.contains('hide-menu'),
@@ -53,6 +58,18 @@ const server = siteServer()
           assert.equal(s.bg, 'rgba(0, 0, 0, 0)')
           assert.equal(s.image, 'none')
           assert.equal(s.brand, 'flex')
+          assert.equal(s.weight, hasImage ? '600' : '500')
+          assert.equal(s.shadow === 'none', !hasImage)
+          assert.equal(s.logoShadow, s.shadow)
+          if (name === 'tags') {
+            const current = await p.locator('#nav [aria-current=page]').evaluate((el) => {
+              const css = getComputedStyle(el)
+              return [css.color, css.textDecorationLine, css.backgroundColor]
+            })
+            assert.notEqual(current[0], s.ink)
+            assert.equal(current[1], 'underline')
+            assert.equal(current[2], 'rgba(0, 0, 0, 0)')
+          }
           if (hasImage) {
             assert.equal(s.glass, 'rgba(0, 0, 0, 0)')
             assert.equal(s.ink, theme === 'light' ? 'rgb(23, 36, 55)' : 'rgb(255, 255, 255)')
@@ -67,6 +84,7 @@ const server = siteServer()
             assert.equal(title.bg, 'rgba(0, 0, 0, 0)')
             assert.equal(title.shadow, 'none')
             assert.notEqual(title.textShadow, 'none')
+            assert.equal(title.textShadow, s.shadow)
             const brand = await p
               .locator('#blog_name')
               .evaluate((e) => ({
@@ -79,15 +97,7 @@ const server = siteServer()
           console.log(label, route || 'home', theme, JSON.stringify(s))
           if (label === 'desktop' || label === 'mobile')
             await p.screenshot({
-              path: output(
-                'halo-v28-' +
-                  label +
-                  '-' +
-                  (route === '' ? 'home' : route === 'archives/' ? 'archives' : 'post') +
-                  '-' +
-                  theme +
-                  '.png'
-              ),
+              path: output(`halo-v28-${label}-${name}-${theme}.png`),
             })
         }
         if (!route && label === 'desktop') {
