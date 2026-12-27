@@ -41,7 +41,7 @@ async function checkSections(page, mobile) {
   }
   const parent = page.locator('#分栏 .halo-fold')
   const child = page.locator('#预设选择第一个-默认 .halo-fold')
-  const tabs = page.locator('#预设选择第一个-默认 + .tabs')
+  const tabs = page.locator('#预设选择第一个-默认 + .halo-section > .tabs')
   for (const button of [parent, child]) {
     const delta = await button.evaluate((el) => {
       const h = el.parentElement
@@ -55,17 +55,54 @@ async function checkSections(page, mobile) {
     })
     assert.ok(Math.abs(delta) < 1, 'Section button is centered on the first line')
   }
+  // Sample both directions at a controlled time instead of racing the frame clock.
+  const motion = await child.evaluate((button) => {
+    const group = document.getElementById(button.getAttribute('aria-controls'))
+    const top = button.getBoundingClientRect().top
+    const height = () => group.getBoundingClientRect().height
+    const full = height()
+    button.click()
+    const [closing] = group.getAnimations()
+    if (!closing) {
+      const instant = group.hidden && group.inert && !height()
+      button.click()
+      return { instant: instant && height() === full && !group.getAnimations().length }
+    }
+    closing.pause()
+    closing.currentTime = closing.effect.getTiming().duration / 3
+    const middle = height()
+    const clipped = getComputedStyle(group).overflow === 'clip'
+    button.click()
+    const [opening] = group.getAnimations()
+    opening.pause()
+    opening.currentTime = 0
+    const reversed = Math.abs(height() - middle) < 1
+    opening.currentTime = opening.effect.getTiming().duration / 2
+    const growing = height() > middle && height() < full
+    const stable = Math.abs(button.getBoundingClientRect().top - top) < 1
+    opening.finish()
+    return { clipped, reversed, growing, stable, between: middle > 0 && middle < full }
+  })
+  assert.deepEqual(
+    motion,
+    mobile
+      ? { instant: true }
+      : { clipped: true, reversed: true, growing: true, stable: true, between: true }
+  )
+  await page.waitForFunction(
+    () => !document.querySelector('#预设选择第一个-默认 + .halo-section').getAnimations().length
+  )
   await child.click()
-  assert.equal(await tabs.isVisible(), false)
+  await tabs.waitFor({ state: 'hidden' })
   assert.ok(await page.locator('#预设指定选择').isVisible())
   await parent.click()
-  assert.equal(await child.isVisible(), false)
+  await child.waitFor({ state: 'hidden' })
   assert.ok(await page.locator('#行内文本样式').isVisible())
   await parent.press('Enter')
   assert.ok(await child.isVisible())
   assert.equal(await tabs.isVisible(), false)
   await parent.press('Space')
-  assert.equal(await child.isVisible(), false)
+  assert.equal(await parent.getAttribute('aria-expanded'), 'false')
   await page.evaluate(() => {
     location.hash = '预设选择第一个-默认'
   })

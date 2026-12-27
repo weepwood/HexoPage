@@ -3,60 +3,124 @@
   'use strict'
   function initSections(article) {
     const level = (el) => (/^H[1-6]$/.test(el.tagName) ? Number(el.tagName[1]) : 0)
-    const buttons = new Map()
-    // Keep media, tables and tabs in place. Only bare text needs a hideable element.
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const running = new Map()
+    const stack = []
+    let serial = 0
+    // Group a section once, so toggling it never rebuilds tabs, code blocks or media.
     for (const node of [...article.childNodes]) {
-      if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) continue
-      const span = document.createElement('span')
-      node.before(span)
-      span.append(node)
-    }
-    for (const heading of article.children) {
-      const depth = level(heading)
+      const depth = node.nodeType === Node.ELEMENT_NODE ? level(node) : 0
+      if (depth) {
+        while (stack.length && stack.at(-1).depth >= depth) stack.pop()
+      }
+      const parent = stack.at(-1)?.panel
+      if (parent) {
+        if (parent.moveBefore) parent.moveBefore(node, null)
+        else parent.append(node)
+      }
       if (!depth) continue
-      const next = heading.nextElementSibling
-      if (!next || (level(next) || 7) <= depth) continue
+      const panel = document.createElement('div')
+      panel.className = 'halo-section'
+      node.after(panel)
+      stack.push({ depth, panel })
+    }
+    for (const panel of article.querySelectorAll('.halo-section')) {
+      if (!panel.firstElementChild && !panel.textContent.trim()) {
+        panel.remove()
+        continue
+      }
+      const heading = panel.previousElementSibling
+      do {
+        serial++
+      } while (document.getElementById('halo-section-' + serial))
+      panel.id = 'halo-section-' + serial
       const button = document.createElement('button')
       button.type = 'button'
       button.className = 'halo-fold'
+      button.title = '收起本节'
+      button.setAttribute('aria-controls', panel.id)
       button.setAttribute('aria-expanded', 'true')
       button.setAttribute('aria-label', '展开或折叠章节 ' + heading.textContent.trim())
       button.innerHTML = '<i class="fas fa-chevron-right" aria-hidden="true"></i>'
       heading.prepend(button)
-      buttons.set(heading, button)
-      button.addEventListener('click', () => {
-        button.setAttribute('aria-expanded', String(closed(heading)))
-        update()
-      })
+      button.addEventListener('click', () => toggle(panel, panel.inert))
     }
-    function closed(heading) {
-      return buttons.get(heading)?.getAttribute('aria-expanded') === 'false'
+    function notify() {
+      article.dispatchEvent(new CustomEvent('halo:fold', { detail: { moving: running.size > 0 } }))
     }
-    function update() {
-      // The outermost closed heading wins until the next peer or higher heading.
-      let hiddenAt = 0
-      for (const el of article.children) {
-        const depth = level(el)
-        if (depth && depth <= hiddenAt) hiddenAt = 0
-        el.classList.toggle('halo-folded', !!hiddenAt)
-        if (!hiddenAt && closed(el)) hiddenAt = depth
+    function settle(panel) {
+      running.get(panel)?.cancel()
+      running.delete(panel)
+      panel.hidden = panel.inert
+    }
+    function finishAll() {
+      if (!running.size) return
+      for (const panel of running.keys()) settle(panel)
+      notify()
+    }
+    reduced.addEventListener('change', finishAll)
+    window.addEventListener('resize', finishAll)
+    article.addEventListener('focusin', (event) => {
+      for (const panel of running.keys()) {
+        if (panel.contains(event.target)) return finishAll()
       }
-      article.dispatchEvent(new Event('halo:fold'))
+    })
+    function setExpanded(panel, open) {
+      const button = panel.previousElementSibling.querySelector('.halo-fold')
+      button.setAttribute('aria-expanded', String(open))
+      button.title = open ? '收起本节' : '展开本节'
+      panel.inert = !open
+    }
+    function toggle(panel, open) {
+      // Sample before cancelling so a second click reverses from the visible edge.
+      const animate = !reduced.matches && panel.animate
+      const start = animate ? panel.getBoundingClientRect().height : 0
+      settle(panel)
+      setExpanded(panel, open)
+      if (animate) {
+        panel.hidden = false
+        const rect = panel.getBoundingClientRect()
+        // A long section can span dozens of screens. Clip only the visible travel.
+        const limit = Math.max(80, innerHeight - rect.top + 32)
+        const from = Math.min(start, limit)
+        const to = open ? Math.min(rect.height, limit) : 0
+        const distance = Math.abs(to - from)
+        if (distance > 1) {
+          const motion = panel.animate(
+            { height: [from + 'px', to + 'px'], overflow: ['clip', 'clip'] },
+            {
+              duration: Math.min(260, 160 + distance / 5),
+              easing: 'cubic-bezier(.25,.7,.3,1)',
+              fill: 'both',
+            }
+          )
+          running.set(panel, motion)
+          motion.onfinish = () => {
+            if (running.get(panel) !== motion) return
+            settle(panel)
+            notify()
+          }
+        }
+      }
+      if (!running.has(panel)) settle(panel)
+      notify()
     }
     function reveal(target) {
       if (!target || !article.contains(target) || target === article) return
-      while (target.parentElement !== article) target = target.parentElement
-      let depth = 7
+      // Anchor destinations must be measurable synchronously, even mid-transition.
+      finishAll()
       let changed = false
-      for (let el = target; el; el = el.previousElementSibling) {
-        const rank = level(el)
-        if (!rank || rank >= depth) continue
-        depth = rank
-        if (!closed(el)) continue
-        buttons.get(el).setAttribute('aria-expanded', 'true')
-        changed = true
+      const own = target.nextElementSibling
+      let panel = own?.matches('.halo-section') ? own : target.closest('.halo-section')
+      while (panel) {
+        if (panel.inert) {
+          setExpanded(panel, true)
+          panel.hidden = false
+          changed = true
+        }
+        panel = panel.parentElement.closest('.halo-section')
       }
-      if (changed) update()
+      if (changed) notify()
       return changed
     }
     article.addEventListener('halo:reveal', (event) => reveal(event.target))

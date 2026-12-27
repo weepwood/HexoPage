@@ -75,6 +75,7 @@
       tree()
       reveal(active, force)
     }
+    let folding = false
     function measure() {
       positions = entries.filter(e => e.heading.getClientRects().length).map(e => ({
         e, top: e.heading.getBoundingClientRect().top + scrollY
@@ -83,6 +84,8 @@
     }
     function tick() {
       frame = 0
+      // Don't rescan every heading or change the active entry at intermediate heights.
+      if (folding) return
       if (dirty) measure()
       const bounds = article.getBoundingClientRect()
       const distance = bounds.height - innerHeight + offset()
@@ -176,7 +179,11 @@
     window.addEventListener('scroll', schedule, {passive:true})
     window.addEventListener('resize', invalidate, {passive:true})
     article.addEventListener('load', invalidate, true)
-    article.addEventListener('halo:fold', () => { cancel(); invalidate() })
+    article.addEventListener('halo:fold', event => {
+      folding = event.detail.moving
+      cancel()
+      invalidate()
+    })
     document.fonts?.ready.then(invalidate)
     if ('ResizeObserver' in window) new ResizeObserver(invalidate).observe(article)
     function hashJump() {

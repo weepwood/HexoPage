@@ -6,18 +6,18 @@
   letter-spacing: -0.025em;
 }
 /* Center on the first line, excluding the rule and padding below h2. */
-#post #article-container > :is(h1, h2, h3, h4, h5, h6) {
+#post #article-container :is(h1, h2, h3, h4, h5, h6) {
   padding-left: 28px;
   transition: none;
 }
-#post #article-container > :is(h1, h2, h3, h4, h5, h6)::before {
+#post #article-container :is(h1, h2, h3, h4, h5, h6)::before {
   content: none;
 }
 .halo-fold {
   position: absolute;
-  left: -4px;
+  left: -6px;
   top: 0;
-  width: 28px;
+  width: 32px;
   height: 1lh;
   display: grid;
   place-items: center;
@@ -25,19 +25,32 @@
   font: inherit;
   color: var(--halo-fold);
   cursor: pointer;
+  border-radius: var(--halo-chip-radius);
+  transition: color var(--halo-fast), background-color var(--halo-fast);
 }
 .halo-fold i {
   font-size: 0.67em;
-  transition: transform var(--halo-fast);
+  transition: transform 200ms var(--halo-ease);
 }
 .halo-fold[aria-expanded='true'] i {
   transform: rotate(90deg);
 }
 .halo-fold:is(:hover, :focus-visible) {
   color: var(--halo-link);
+  background: var(--halo-hover);
 }
-.halo-folded {
-  display: none !important;
+.halo-fold:focus-visible {
+  outline-offset: -2px;
+}
+.halo-section:not([hidden]) {
+  display: flow-root;
+}
+/* With the margins contained, give the heading and its next peer control of the gaps. */
+#post .halo-section > :first-child {
+  margin-top: 0;
+}
+#post .halo-section > :last-child {
+  margin-bottom: 0;
 }
 #article-container {
   --hl-color: var(--halo-code-text);
@@ -58,7 +71,18 @@
   line-height: 1.9;
   letter-spacing: 0.005em;
 }
+/* Keep the gradient independent of article height while a section is moving. */
+#body-wrap:has(#post) {
+  background-size: 100% 52rem;
+  background-repeat: no-repeat;
+}
 @media (max-width: 768px) {
+  #body-wrap:has(#post) {
+    background-image: none;
+  }
+  #post {
+    box-shadow: none;
+  }
   #post #article-container {
     font-size: 15px;
     line-height: 1.85;
@@ -159,12 +183,7 @@
   line-height: normal !important;
   max-width: 100%;
 }
-#article-container .mathjax-overflow {
-  overflow-wrap: anywhere;
-}
-#article-container .tabs,
-#article-container .note,
-#article-container details {
+#article-container :is(.tabs, .note, details, .mathjax-overflow) {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
