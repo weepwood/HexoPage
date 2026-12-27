@@ -86,6 +86,42 @@ async function checkLinksMenu(page, expect) {
   await setTheme(page, 'light')
 }
 
+async function checkOutline(page, expect, width) {
+  const card = page.locator('#card-toc[data-halo-toc]')
+  const progress = card.locator('.halo-toc-progress')
+  await progress.filter({ hasText: '0%' }).waitFor({ state: 'attached' })
+  await page.evaluate(() => {
+    const article = document.querySelector('#article-container')
+    scrollTo(0, article.getBoundingClientRect().top + article.offsetHeight / 2)
+  })
+  if (width <= 900) await page.locator('#mobile-toc-button').click({ timeout: 6000 })
+  await card.locator('.toc-link.active').waitFor({ timeout: 6000 })
+  const state = await card.evaluate((el) => {
+    const active = getComputedStyle(el.querySelector('.toc-link.active'))
+    const panel = el.getBoundingClientRect()
+    const button = document.querySelector('#mobile-toc-button')?.getBoundingClientRect()
+    return {
+      clear: !button?.width || panel.right <= button.left,
+      plain:
+        active.boxShadow === 'none' &&
+        active.borderLeftWidth === '0px' &&
+        [...el.querySelectorAll('.toc-child')].every(
+          (child) => getComputedStyle(child).borderLeftWidth === '0px'
+        ),
+      percentage: el.querySelector('.halo-toc-progress').textContent,
+      track: !!el.querySelector('.halo-toc-track'),
+    }
+  })
+  expect(state.clear, 'floating toolbar overlaps outline')
+  expect(state.plain && !state.track, 'unexpected outline connector or progress bar')
+  expect(
+    /^[1-9]\d?%$/.test(state.percentage) && (await progress.isVisible()),
+    'missing or stale percentage'
+  )
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+  await progress.filter({ hasText: '100%' }).waitFor({ state: 'attached', timeout: 5000 })
+}
+
 async function check(page, base, engine, width, height) {
   const tag = engine + ' ' + width + '×' + height
   const expect = (ok, message) => {
@@ -120,6 +156,10 @@ async function check(page, base, engine, width, height) {
   expect(archive.titleWidth >= 130 && archive.dates, 'archive title/date too narrow')
   await checkLinksMenu(page, expect)
   await goto('page/link/')
+  expect(
+    (await page.locator('.halo-reading-tools').count()) === 0,
+    'reading estimate on a non-article page'
+  )
   const friends = await page.locator('.flink-list-item').evaluateAll((items) =>
     items.map((item) => {
       const link = item.querySelector('a')
@@ -143,6 +183,13 @@ async function check(page, base, engine, width, height) {
       Math.abs(reading.leading - (width <= 768 ? 1.85 : 1.9)) < 0.01,
     'reading breakpoint'
   )
+  await checkOutline(page, expect, width)
+  await goto('2020/06/26/WebFrontEnd/Vite/')
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+  await page
+    .locator('.halo-toc-progress')
+    .filter({ hasText: '100%' })
+    .waitFor({ state: 'attached', timeout: 5000 })
   await goto('page/7/')
   const cards = await page.evaluate(() =>
     [...document.querySelectorAll('.recent-post-item')].map((e) => {

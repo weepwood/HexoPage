@@ -1,5 +1,16 @@
+#page #article-container:empty + hr {
+  display: none;
+}
+:is(#page, #post) > hr:has(+ #post-comment) {
+  border: 0;
+  border-top: 1px solid var(--halo-rule);
+  margin: 24px 0;
+}
+#post-comment .comment-head {
+  margin-bottom: 4px;
+}
 #halo-comments {
-  padding: 14px 0 5px;
+  padding: 8px 0 5px;
   color: var(--halo-text);
 }
 #halo-comments [hidden] {

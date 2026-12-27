@@ -179,11 +179,6 @@
 }
 
 /* Archive and category rows keep geometry identical in every state. */
-#aside-content
-  :is(.card-archives, .card-categories)
-  :is(.card-archive-list-item, .card-category-list-item) {
-  border-radius: var(--halo-small-radius);
-}
 #aside-content .card-archives ul.card-archive-list > .card-archive-list-item a,
 #aside-content .card-categories ul.card-category-list > .card-category-list-item a {
   display: flex;

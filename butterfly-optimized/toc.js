@@ -20,14 +20,8 @@
     const toggle = document.getElementById('mobile-toc-button')
     const progress = document.createElement('span')
     progress.className = 'halo-toc-progress'
-    progress.setAttribute('aria-hidden', 'true')
+    progress.title = '阅读进度'
     card.querySelector('.item-headline')?.append(progress)
-    const bar = document.createElement('div')
-    bar.className = 'halo-toc-track'
-    bar.innerHTML = '<span></span>'
-    bar.setAttribute('aria-hidden', 'true')
-    content.before(bar)
-    const fill = bar.firstElementChild
     content.setAttribute('role', 'navigation')
     content.setAttribute('aria-label', '文章目录')
     content.id ||= 'halo-toc-content'
@@ -90,11 +84,13 @@
     function tick() {
       frame = 0
       if (dirty) measure()
-      const start = article.getBoundingClientRect().top + scrollY
-      const end = start + article.offsetHeight
-      const pct = Math.round(clamp((scrollY + offset() - start) / Math.max(1, end - start - innerHeight + offset()), 0, 1) * 100)
-      progress.textContent = pct + '%'
-      fill.style.transform = 'scaleX(' + pct / 100 + ')'
+      const bounds = article.getBoundingClientRect()
+      const distance = bounds.height - innerHeight + offset()
+      // Short posts can end before their first line ever reaches the sticky header.
+      const pct = distance <= 0
+        ? (bounds.bottom <= innerHeight + 1 ? 100 : 0)
+        : Math.round(clamp((offset() - bounds.top) / distance, 0, 1) * 100)
+      if (progress.textContent !== pct + '%') progress.textContent = pct + '%'
       if (animation || !positions.length) return
       let low = 0, high = positions.length - 1, i = -1
       const line = scrollY + offset() + 12

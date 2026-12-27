@@ -42,6 +42,10 @@
   font-weight: 650;
   letter-spacing: -0.01em;
 }
+#article-container > :first-child:is(h2, h3),
+#article-container .flink > h2:first-child {
+  margin-top: 0;
+}
 #article-container :is(h4, h5, h6) {
   font-weight: 600;
 }
