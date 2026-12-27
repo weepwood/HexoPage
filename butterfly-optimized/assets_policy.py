@@ -26,6 +26,27 @@ def prepare(work):
     p.write_text(s)
     p=work/'source/css/butterfly.css';s=p.read_text().replace('font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;', 'font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;');p.write_text(s)
 
+RELOCATED = {
+    ('halo123.top', '/2019/05/08/Markdown语法/'): '/2019/05/08/BasicKnowledge/Markdown语法/',
+    ('lanqilu.github.io', '/2020/03/21/Web/HTTP状态码/'): '/2020/03/21/BasicKnowledge/HTTP状态码/',
+    ('blog.halo123.top:8090', '/archives/考研资料收集'): '/2021/04/21/DataCollection/EntranceExaminationResource/',
+}
+
+
+def article_link(url, routes):
+    """Resolve only known former domains and posts present in this build."""
+    if not url.startswith(('https://', 'http://')):
+        return None
+    parts = urlsplit(url)
+    path = unquote(parts.path)
+    host = parts.netloc.lower()
+    same_path = path if host in ('whl123456.top', 'www.whl123456.top', 'halo123.top') else None
+    target = routes.get(RELOCATED.get((host, path), same_path))
+    if target:
+        return parts._replace(scheme='', netloc='', path=target).geturl()
+    return None
+
+
 def finish(work,root):
     opt=work/'butterfly-optimized';public=work/'public'; manifest=json.loads((opt/'assets/images.json').read_text())
     mapping={u:root+(v.get('file') or MISSING).lstrip('/') for u,v in manifest.items()}
@@ -33,6 +54,8 @@ def finish(work,root):
     decoded = {unquote(u): u for u in manifest}
     origin = urlsplit(json.loads((work/'_config.pages.json').read_text())['url'])
     site = f'{origin.scheme}://{origin.netloc}'
+    index = json.loads((public / 'search-meta.json').read_text(encoding='utf-8'))
+    routes = {'/' + unquote(row['url'].removeprefix(root)): row['url'] for row in index}
     def key(url):
         return url if url in manifest else decoded.get(unquote(url))
     for u,v in manifest.items():
@@ -59,7 +82,9 @@ def finish(work,root):
         is_meta=kind=='meta' and re.search(r'(og:image|twitter:image)',tag,re.I)
         def replace(a):
             n=a['name'].lower();v=a['val'];un=html.unescape(v)
-            if kind == 'a' and n == 'href' and un == 'www.whl123456.top':
+            if kind == 'a' and n == 'href' and (target := article_link(un, routes)):
+                new = html.escape(target, quote=True)
+            elif kind == 'a' and n == 'href' and un in ('www.whl123456.top', 'http://www.whl123456.top', 'https://whl123456.top/'):
                 new = root
             elif is_image or n == 'poster' or (is_meta and n == 'content') or (kind == 'a' and n == 'href' and key(un)):
                 new = local(v)

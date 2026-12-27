@@ -89,6 +89,8 @@ def check(public, base):
                 require(src.startswith((base, prefix)) and exists(route(src)),
                         f'{xml} contains missing or nonlocal images')
     comments = set()
+    article_ids = {}
+    cross_links = set()
     edit_prefix = 'https://github.com/weepwood/HexoPage/edit/main/source/'
     source = Path(__file__).resolve().parents[1] / 'source'
     post_files = {p.relative_to(source).as_posix() for p in (source / '_posts').rglob('*.md')}
@@ -118,6 +120,7 @@ def check(public, base):
             require('noindex' in data and prefix in links.links and prefix + 'archives/' in links.links,
                     'Missing noindex or recovery navigation in 404.html')
         if relative in articles:
+            article_ids[relative] = links.ids
             if len(links.edit) == 1 and links.edit[0].startswith(edit_prefix):
                 edit_targets.add(unquote(links.edit[0][len(edit_prefix):]))
             require(links.targets == links.panels, 'Invalid tab IDs ' + name)
@@ -131,10 +134,17 @@ def check(public, base):
             require(src.startswith((base, prefix, 'data:')), 'Nonlocal image in ' + name)
         for url in links.links:
             resolved = urlsplit(urljoin(page, url))
+            if resolved.hostname in ('localhost', '127.0.0.1'):
+                require('而不是http' not in unquote(resolved.path) and '可以看到Tomcat' not in unquote(resolved.path),
+                        'Chinese text swallowed by example URL in ' + name)
             if resolved.netloc != urlsplit(base).netloc:
                 continue
+            if resolved.fragment and route(resolved.path) in articles:
+                cross_links.add((route(resolved.path), unquote(resolved.fragment)))
             require(resolved.path.startswith(prefix) and exists(route(resolved.path)),
                     'Missing local link ' + unquote(resolved.path))
+    for target, anchor in cross_links:
+        require(anchor in article_ids.get(target, set()), f'Broken article target {target}#{anchor}')
     require(len(comments) == len(rows), 'Missing article pages')
     require(edit_targets == post_files, f'{len(post_files - edit_targets)} missing GitHub edit links')
     require(aliases >= 11, 'Missing compatibility redirects')

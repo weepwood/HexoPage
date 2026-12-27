@@ -5,6 +5,20 @@ import shutil,re
 
 def repair_fragments(posts):
     """Repair known dead links in the build copy before Hexo generates feeds."""
+    # Delimit the examples explicitly so linkify does not consume the Chinese prose.
+    examples = {
+        'Python/Django.md': ('访问http://127.0.0.1:8000/polls/而不是http://127.0.0.1:8000',
+                             '访问<http://127.0.0.1:8000/polls/>而不是<http://127.0.0.1:8000>'),
+        'Java/JavaEE-01-Tomcat.md': ('访问http://localhost:8080/可以看到Tomcat',
+                                     '访问<http://localhost:8080/>可以看到Tomcat'),
+    }
+    for path, (old, new) in examples.items():
+        post = posts / path
+        if post.is_file():
+            text = post.read_text(encoding='utf-8')
+            if old in text:
+                post.write_text(text.replace(old, new), encoding='utf-8')
+
     css = posts / 'WebFrontEnd/CSS学习笔记.md'
     if css.is_file():
         text = css.read_text(encoding='utf-8')
